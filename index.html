@@ -1,0 +1,3064 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTRONAUT ADVENTURE: Ekspedisi Unsur Intrinsik Cerita</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABEL TEMA & RESET DASAR (OFFLINE-FIRST, RAMAH PID 1920x1080)
+       ========================================================================== */
+    :root {
+      --bg-space-dark: #070b1e;
+      --bg-space-mid: #10193a;
+      --bg-panel: rgba(18, 29, 68, 0.9);
+      --bg-panel-solid: #131e47;
+      --border-glow: rgba(56, 189, 248, 0.5);
+      --primary-cyan: #00e5ff;
+      --primary-blue: #2979ff;
+      --accent-purple: #9c27b0;
+      --accent-yellow: #ffd600;
+      --accent-orange: #ff6d00;
+      --success-green: #00e676;
+      --danger-red: #ff5252;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --font-scale: 1;
+      --btn-padding: 14px 24px;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --shadow-3d: 0 8px 0 rgba(0, 0, 0, 0.35), 0 14px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Mode Kontras Tinggi untuk Aksesibilitas */
+    body.high-contrast {
+      --bg-space-dark: #000000;
+      --bg-space-mid: #0a0a0a;
+      --bg-panel: #000000;
+      --bg-panel-solid: #000000;
+      --border-glow: #ffff00;
+      --primary-cyan: #ffff00;
+      --primary-blue: #00ffff;
+      --accent-yellow: #ffff00;
+      --text-main: #ffffff;
+      --text-muted: #ffff00;
+    }
+
+    /* Mode Tombol Sentuh Besar (PID / Tablet) */
+    body.large-touch {
+      --btn-padding: 18px 30px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: var(--bg-space-dark);
+      color: var(--text-main);
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-color: #050817;
+      background-image:
+        linear-gradient(rgba(5, 8, 23, 0.45), rgba(5, 8, 23, 0.62)),
+        url('https://i.imgur.com/duaPpf1.png'),
+        url('https://imgur.com/duaPpf1.png'),
+        radial-gradient(circle at 20% 20%, #1d2671 0%, #0c1333 45%, #050817 100%);
+      background-size: cover, cover, cover, cover;
+      background-position: center, center, center, center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    /* Hormati preferensi reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       2. LATAR BELAKANG GALAKSI & ANIMASI BINTANG
+       ========================================================================== */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    /* ==========================================================================
+       3. HUD PERMAINAN & TOP NAVIGATION
+       ========================================================================== */
+    #game-hud {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 20px;
+      background: rgba(10, 17, 45, 0.94);
+      border-bottom: 2px solid var(--border-glow);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hud-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-cyan), var(--primary-blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      flex-shrink: 0;
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .stat-pill strong {
+      color: var(--accent-yellow);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       4. TOMBOL 3D KARTUN FUTURISTIK
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: var(--btn-padding);
+      border-radius: var(--radius-md);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+      user-select: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.7);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #00e5ff 0%, #0091ea 100%);
+      color: #04122b;
+      border-color: #b3e5fc;
+    }
+
+    .btn-success {
+      background: linear-gradient(180deg, #00e676 0%, #00a152 100%);
+      color: #032211;
+      border-color: #b9f6ca;
+    }
+
+    .btn-warning {
+      background: linear-gradient(180deg, #ffd600 0%, #ff8f00 100%);
+      color: #261400;
+      border-color: #fff59d;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #d500f9 0%, #7b1fa2 100%);
+      color: #fff;
+      border-color: #f3e5f5;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #ff5252 0%, #c62828 100%);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       5. KONTAINER LAYAR & TATA LETAK UTAMA (16:9 FRIENDLY)
+       ========================================================================== */
+    #app-container {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      width: 100%;
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-3d);
+      backdrop-filter: blur(8px);
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      color: var(--accent-yellow);
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+      margin-bottom: 6px;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 16px;
+    }
+
+    /* ==========================================================================
+       6. LAYAR 1: PEMBUKA & REGISTRASI ASTRONOT
+       ========================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      margin: auto 0;
+      flex: 1;
+    }
+
+    .hero-visual {
+      text-align: center;
+      position: relative;
+    }
+
+    .hero-title {
+      font-size: clamp(1.9rem, 3.2vw, 3rem);
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #ffffff 10%, #ffd600 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+      margin-bottom: 10px;
+    }
+
+    .hero-tagline {
+      font-size: 1.2rem;
+      color: var(--primary-cyan);
+      font-weight: 700;
+      margin-bottom: 18px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .float-anim {
+      animation: floatY 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(2deg); }
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--primary-cyan);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(0, 229, 255, 0.45);
+      background: rgba(7, 13, 36, 0.92);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-yellow);
+      box-shadow: 0 0 0 4px rgba(255, 214, 0, 0.25);
+    }
+
+    /* ==========================================================================
+       7. LAYAR 2 & 3: TUJUAN PEMBELAJARAN & PETUNJUK BERMAIN
+       ========================================================================== */
+    .cards-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .cards-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .goal-card {
+      background: linear-gradient(145deg, rgba(28, 46, 102, 0.92), rgba(15, 24, 58, 0.96));
+      border: 2px solid rgba(0, 229, 255, 0.35);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .goal-badge-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-yellow);
+      color: #1a1000;
+      font-weight: 900;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       8. LAYAR 4: PETA GALAKSI INTERAKTIF (5 PLANET)
+       ========================================================================== */
+    .galaxy-map-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(ellipse at center, rgba(41, 121, 255, 0.25) 0%, rgba(7, 11, 30, 0.86) 78%);
+      border: 2px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .commander-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(13, 25, 66, 0.94);
+      border: 2px solid var(--primary-cyan);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+    }
+
+    .planets-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      align-items: center;
+      margin: auto 0;
+      padding: 24px 10px;
+    }
+
+    .planet-node {
+      position: relative;
+      z-index: 2;
+      background: rgba(19, 32, 78, 0.92);
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .planet-node.locked {
+      opacity: 0.55;
+      filter: grayscale(0.8);
+      cursor: not-allowed;
+    }
+
+    .planet-node.unlocked {
+      border-color: var(--accent-yellow);
+      box-shadow: 0 0 26px rgba(255, 214, 0, 0.45);
+      animation: pulseGlow 2.2s infinite;
+    }
+
+    .planet-node.completed {
+      border-color: var(--success-green);
+      box-shadow: 0 0 22px rgba(0, 230, 118, 0.35);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.035); }
+    }
+
+    .planet-svg-box {
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .planet-node.locked .planet-svg-box {
+      animation: none;
+    }
+
+    @keyframes spinSlow {
+      0% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+      100% { transform: rotate(-4deg); }
+    }
+
+    .planet-status-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       9. LAYAR 5: MISI PLANET (TAHAP A: BACA, TAHAP B: ROKET, TAHAP C: SOAL)
+       ========================================================================== */
+    .stage-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+      border: 2px solid transparent;
+    }
+
+    .stage-pill.active {
+      background: var(--primary-cyan);
+      color: #03152e;
+      border-color: #fff;
+    }
+
+    .stage-pill.done {
+      background: rgba(0, 230, 118, 0.25);
+      color: var(--success-green);
+      border-color: var(--success-green);
+    }
+
+    /* Tahap A: Baca Cerita */
+    .reading-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .story-box {
+      background: #fdfbf7;
+      color: #1e293b;
+      border-radius: var(--radius-md);
+      padding: 22px 26px;
+      border: 4px solid var(--accent-yellow);
+      font-size: 1.22rem;
+      line-height: 1.75;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.08);
+      max-height: 54vh;
+      overflow-y: auto;
+    }
+
+    .story-box p {
+      margin-bottom: 12px;
+    }
+
+    .story-dialog {
+      background: #e0f2fe;
+      border-left: 5px solid #0284c7;
+      padding: 6px 12px;
+      border-radius: 0 8px 8px 0;
+      font-weight: 700;
+      color: #0c4a6e;
+    }
+
+    .story-highlight {
+      background: #fef08a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .reading-tips {
+      background: rgba(15, 23, 62, 0.94);
+      border: 2px solid var(--primary-cyan);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tips-list {
+      list-style: none;
+      font-size: 0.94rem;
+    }
+
+    .tips-list li {
+      margin-bottom: 8px;
+      padding-left: 22px;
+      position: relative;
+    }
+
+    .tips-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 0;
+      color: var(--accent-yellow);
+    }
+
+    /* Tahap B: Animasi Peluncuran Roket */
+    .launch-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 460px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(26, 35, 126, 0.88) 0%, rgba(5, 8, 23, 0.95) 100%);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--primary-cyan);
+      padding: 24px;
+    }
+
+    .rocket-flying {
+      animation: rocketLaunch 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+    }
+
+    @keyframes rocketLaunch {
+      0% { transform: translateY(80px) scale(0.9); }
+      30% { transform: translateY(40px) scale(1.05) rotate(-2deg); }
+      60% { transform: translateY(-30px) scale(1.1) rotate(2deg); }
+      100% { transform: translateY(-260px) scale(0.75); opacity: 0.2; }
+    }
+
+    .speed-lines {
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.15) 0px,
+        rgba(255, 255, 255, 0.15) 20px,
+        transparent 20px,
+        transparent 60px
+      );
+      background-size: 4px 80px;
+      animation: speedMove 0.35s linear infinite;
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    @keyframes speedMove {
+      from { background-position: 0 0; }
+      to { background-position: 0 80px; }
+    }
+
+    /* Tahap C: Tantangan Misi & Materi Ringkas */
+    .mission-workspace {
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .material-box {
+      background: rgba(16, 28, 70, 0.95);
+      border: 2px solid var(--accent-purple);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-box {
+      background: rgba(19, 33, 82, 0.95);
+      border: 2px solid var(--primary-cyan);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .question-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .q-dot {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .q-dot.active {
+      border-color: var(--accent-yellow);
+      background: rgba(255, 214, 0, 0.2);
+    }
+
+    .q-dot.solved {
+      border-color: var(--success-green);
+      background: rgba(0, 230, 118, 0.25);
+      color: var(--success-green);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary-cyan);
+      background: rgba(0, 229, 255, 0.18);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success-green);
+      background: rgba(0, 230, 118, 0.28);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger-red);
+      background: rgba(255, 82, 82, 0.28);
+    }
+
+    .opt-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    /* Aktivitas Menjodohkan (2 Kolom Sentuh / Klik) */
+    .matching-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 12px 0;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .match-item.selected {
+      border-color: var(--accent-yellow);
+      background: rgba(255, 214, 0, 0.25);
+      box-shadow: 0 0 12px rgba(255, 214, 0, 0.4);
+    }
+
+    .match-item.matched {
+      border-color: var(--success-green);
+      background: rgba(0, 230, 118, 0.25);
+      cursor: default;
+    }
+
+    /* Mini-Game Interaktif Tambahan per Planet */
+    .minigame-card {
+      background: rgba(255, 214, 0, 0.1);
+      border: 2px dashed var(--accent-yellow);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+
+    .sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 5px;
+      font-size: 0.82rem;
+    }
+
+    .sort-btn-mini {
+      background: var(--primary-blue);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Umpan Balik Edukatif */
+    .feedback-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-top: 10px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-box.success {
+      background: rgba(0, 230, 118, 0.2);
+      border: 2px solid var(--success-green);
+      color: #b9f6ca;
+    }
+
+    .feedback-box.error {
+      background: rgba(255, 82, 82, 0.22);
+      border: 2px solid var(--danger-red);
+      color: #ffcdd2;
+    }
+
+    /* ==========================================================================
+       10. BUKU CATATAN & PRESENTASI ASTRONOT
+       ========================================================================== */
+    .notebook-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .note-field textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid rgba(0, 229, 255, 0.4);
+      background: rgba(9, 15, 42, 0.92);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      resize: vertical;
+    }
+
+    .presentation-script {
+      background: #fffbeb;
+      color: #1e293b;
+      border: 3px solid var(--accent-yellow);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      font-size: 1.08rem;
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       11. HALAMAN AKHIR, BADGE 3D & SERTIFIKAT
+       ========================================================================== */
+    .badges-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .badge-medal {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid var(--accent-yellow);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    .badge-medal.locked {
+      opacity: 0.4;
+      border-color: #64748b;
+      filter: grayscale(1);
+    }
+
+    #certificate-area {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      color: #0f172a;
+      border: 10px double #0284c7;
+      border-radius: 20px;
+      padding: 28px 36px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+      margin: 14px 0;
+    }
+
+    .cert-title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #0369a1;
+      letter-spacing: 1px;
+      margin: 8px 0;
+    }
+
+    .cert-name {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: #b45309;
+      border-bottom: 3px solid #f59e0b;
+      display: inline-block;
+      padding: 2px 28px;
+      margin: 10px 0;
+    }
+
+    /* ==========================================================================
+       12. MODAL OVERLAY (PENGATURAN, REWARD, KONFIRMASI, REKAP)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 22, 0.84);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-panel-solid);
+      border: 3px solid var(--primary-cyan);
+      border-radius: var(--radius-lg);
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    /* Confetti Bintang Berjatuhan */
+    .star-particle {
+      position: fixed;
+      top: -30px;
+      font-size: 24px;
+      z-index: 120;
+      pointer-events: none;
+      animation: fallStar 2.4s linear forwards;
+    }
+
+    @keyframes fallStar {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ==========================================================================
+       13. ATURAN KHUSUS PRINT (HANYA MENCETAK SERTIFIKAT ATAU CATATAN)
+       ========================================================================== */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      body.print-cert #certificate-area,
+      body.print-cert #certificate-area * {
+        visibility: visible !important;
+      }
+      body.print-cert #certificate-area {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        box-shadow: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      body.print-notes #printable-notes-area,
+      body.print-notes #printable-notes-area * {
+        visibility: visible !important;
+      }
+      body.print-notes #printable-notes-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff !important;
+        color: #000 !important;
+        padding: 24px;
+      }
+    }
+
+    /* ==========================================================================
+       14. RESPONSIVITAS UNTUK TABLET & LAYAR KECIL
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .hero-grid,
+      .reading-layout,
+      .mission-workspace,
+      .cards-grid-2,
+      .notebook-grid {
+        grid-template-columns: 1fr;
+      }
+      .planets-track {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .cards-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .badges-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .planets-track,
+      .options-grid,
+      .matching-grid,
+      .cards-grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .badges-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Kanvas Bintang Berkelap-kelip Halus di Atas Latar Galaksi -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <!-- ========================================================================
+       HUD PERMAINAN (TAMPIL DI SEMUA HALAMAN EKSPLORASI)
+       ======================================================================== -->
+  <header id="game-hud" aria-label="Panel Status Astronot">
+    <div class="hud-brand">
+      <div class="hud-avatar" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 64 64">
+          <circle cx="32" cy="30" r="22" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+          <rect x="17" y="19" width="30" height="20" rx="10" fill="#0f172a"/>
+          <circle cx="26" cy="29" r="3" fill="#38bdf8"/>
+          <circle cx="38" cy="29" r="3" fill="#38bdf8"/>
+          <path d="M27 34 Q32 38 37 34" stroke="#38bdf8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div style="font-weight: 900; font-size: 1rem; color: var(--primary-cyan);" id="hud-name">Astronot Tamu</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);" id="hud-meta">Kelas V SD/MI</div>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill" title="Total Poin">⭐ Poin: <strong id="hud-points">0</strong></div>
+      <div class="stat-pill" title="Bintang Planet">🌟 Bintang: <strong id="hud-stars">0 / 5</strong></div>
+      <div class="stat-pill" title="Progres Planet">🪐 Planet: <strong id="hud-planets">0 / 5</strong></div>
+      <div class="stat-pill" title="Soal Terjawab">🎯 Soal: <strong id="hud-questions">0 / 15</strong></div>
+    </div>
+
+    <div class="hud-actions">
+      <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-map')" title="Ke Peta Galaksi">🗺️ Peta</button>
+      <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-notebook')" title="Buku Catatan Presentasi">📓 Catatan</button>
+      <button type="button" class="btn btn-ghost" onclick="App.openSettings()" title="Pengaturan Aksesibilitas">⚙️ Aksesibilitas</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       KONTAINER UTAMA LAYAR PERMAINAN
+       ======================================================================== -->
+  <main id="app-container">
+
+    <!-- ======================================================================
+         LAYAR 1: HALAMAN PEMBUKA & REGISTRASI ASTRONOT
+         ====================================================================== -->
+    <section id="screen-welcome" class="screen active" aria-labelledby="main-game-title">
+      <div class="hero-grid">
+        <div class="hero-visual">
+          <!-- Ilustrasi SVG Kartun 3D: Roket Besar, Astronot Melambai, Planet & Maskot -->
+          <svg width="100%" height="340" viewBox="0 0 560 340" class="float-anim" role="img" aria-label="Ilustrasi Roket Luar Angkasa dan Astronot Cilik">
+            <defs>
+              <radialGradient id="planetGrad1" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#60a5fa"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </radialGradient>
+              <linearGradient id="rocketBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="50%" stop-color="#e2e8f0"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+              <linearGradient id="flameGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#dc2626"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Planet Latar Belakang & Cincin -->
+            <circle cx="110" cy="95" r="46" fill="url(#planetGrad1)"/>
+            <ellipse cx="110" cy="95" rx="74" ry="16" fill="none" stroke="#38bdf8" stroke-width="5" transform="rotate(-18 110 95)"/>
+
+            <!-- Bulan Sabit & Satelit Kecil -->
+            <circle cx="465" cy="75" r="28" fill="#fde047"/>
+            <circle cx="477" cy="67" r="24" fill="#111a42"/>
+            <g transform="translate(430, 175) rotate(20)">
+              <rect x="0" y="8" width="24" height="14" rx="4" fill="#94a3b8"/>
+              <rect x="-22" y="10" width="20" height="10" fill="#0284c7"/>
+              <rect x="26" y="10" width="20" height="10" fill="#0284c7"/>
+            </g>
+
+            <!-- Roket Utama di Tengah -->
+            <g transform="translate(225, 25)">
+              <path d="M42 225 Q60 285 78 225 Z" fill="url(#flameGrad)"/>
+              <path d="M50 225 Q60 262 70 225 Z" fill="#ffffff"/>
+              <path d="M28 165 L4 215 L34 205 Z" fill="#ef4444"/>
+              <path d="M92 165 L116 215 L86 205 Z" fill="#ef4444"/>
+              <path d="M60 12 C25 65 25 160 32 215 L88 215 C95 160 95 65 60 12 Z" fill="url(#rocketBody)" stroke="#cbd5e1" stroke-width="3"/>
+              <path d="M60 12 C45 34 38 52 35 66 L85 66 C82 52 75 34 60 12 Z" fill="#ef4444"/>
+              <circle cx="60" cy="115" r="24" fill="#0284c7" stroke="#facc15" stroke-width="5"/>
+              <circle cx="60" cy="115" r="17" fill="#0f172a"/>
+              <circle cx="54" cy="109" r="5" fill="rgba(255,255,255,0.6)"/>
+            </g>
+
+            <!-- Astronot Cilik Melambaikan Tangan -->
+            <g transform="translate(115, 165)">
+              <rect x="20" y="58" width="52" height="58" rx="14" fill="#0284c7"/>
+              <rect x="26" y="56" width="40" height="62" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+              <rect x="35" y="70" width="22" height="16" rx="4" fill="#38bdf8"/>
+              <path d="M26 68 Q4 44 14 26" stroke="#ffffff" stroke-width="13" stroke-linecap="round" fill="none"/>
+              <circle cx="14" cy="26" r="8" fill="#facc15"/>
+              <path d="M66 68 Q84 85 78 102" stroke="#ffffff" stroke-width="13" stroke-linecap="round" fill="none"/>
+              <rect x="30" y="114" width="14" height="28" rx="7" fill="#e2e8f0"/>
+              <rect x="48" y="114" width="14" height="28" rx="7" fill="#e2e8f0"/>
+              <circle cx="46" cy="34" r="28" fill="#ffffff" stroke="#0284c7" stroke-width="4"/>
+              <rect x="26" y="20" width="40" height="26" rx="13" fill="#0f172a"/>
+              <circle cx="38" cy="32" r="3.5" fill="#fde047"/>
+              <circle cx="54" cy="32" r="3.5" fill="#fde047"/>
+              <path d="M40 39 Q46 45 52 39" stroke="#fde047" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <line x1="46" y1="6" x2="46" y2="-6" stroke="#facc15" stroke-width="4"/>
+              <circle cx="46" cy="-8" r="5" fill="#ef4444"/>
+            </g>
+
+            <!-- Maskot Kelinci Kecil & Burung Pipit -->
+            <g transform="translate(385, 215)">
+              <ellipse cx="32" cy="18" rx="7" ry="20" fill="#ffffff" transform="rotate(-12 32 18)"/>
+              <ellipse cx="48" cy="18" rx="7" ry="20" fill="#ffffff" transform="rotate(12 48 18)"/>
+              <circle cx="40" cy="46" r="22" fill="#ffffff"/>
+              <circle cx="33" cy="42" r="3" fill="#0f172a"/>
+              <circle cx="47" cy="42" r="3" fill="#0f172a"/>
+              <circle cx="40" cy="48" r="3" fill="#f43f5e"/>
+              <circle cx="92" cy="52" r="15" fill="#f59e0b"/>
+              <polygon points="106,50 118,54 106,58" fill="#fde047"/>
+              <circle cx="96" cy="48" r="2.5" fill="#0f172a"/>
+            </g>
+          </svg>
+
+          <h1 id="main-game-title" class="hero-title">ASTRONAUT ADVENTURE:<br>EKSPEDISI UNSUR INTRINSIK CERITA</h1>
+          <p class="hero-tagline">Jelajahi 5 Planet, Pecahkan Misteri Cerita, dan Jadilah Astronot Cerdas!</p>
+        </div>
+
+        <!-- Panel Registrasi Astronot / Lanjutkan Misi -->
+        <div class="panel-card">
+          <div id="register-box">
+            <h2 class="section-title" style="font-size: 1.45rem;">🚀 Identitas Astronot Cilik</h2>
+            <p class="section-subtitle">Masukkan namamu sebelum lepas landas menuju galaksi cerita!</p>
+
+            <form id="astronaut-form" onsubmit="App.handleRegister(event)">
+              <div class="form-group">
+                <label for="input-name">Nama Astronot (Wajib diisi) *</label>
+                <input type="text" id="input-name" class="form-control" placeholder="Contoh: Bima Sakti" required maxlength="40" />
+              </div>
+              <div class="form-group">
+                <label for="input-class">Kelas (Opsional)</label>
+                <input type="text" id="input-class" class="form-control" placeholder="Contoh: V-A" maxlength="20" />
+              </div>
+              <div class="form-group">
+                <label for="input-absent">Nomor Absen (Opsional)</label>
+                <input type="text" id="input-absent" class="form-control" placeholder="Contoh: 12" maxlength="10" />
+              </div>
+
+              <button type="submit" class="btn btn-warning" style="width: 100%; font-size: 1.15rem; margin-top: 8px;">
+                🚀 MULAI PETUALANGAN
+              </button>
+            </form>
+          </div>
+
+          <!-- Tampil jika data siswa sudah tersimpan di localStorage -->
+          <div id="returning-box" style="display: none; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 8px;">👨‍🚀</div>
+            <h2 class="section-title" style="font-size: 1.5rem;">Selamat Datang Kembali, <span id="returning-name"></span>!</h2>
+            <p class="section-subtitle" id="returning-summary">Progres ekspedisi luar angkasamu sudah tersimpan otomatis.</p>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 18px;">
+              <button type="button" class="btn btn-primary" style="font-size: 1.12rem;" onclick="App.goTo('screen-goals')">
+                🛸 LANJUTKAN PETUALANGAN
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-map')">
+                🗺️ LANGSUNG KE PETA GALAKSI
+              </button>
+              <button type="button" class="btn btn-danger" onclick="App.confirmReset()">
+                🔄 Mulai dari Awal
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         LAYAR 2: TUJUAN PEMBELAJARAN
+         ====================================================================== -->
+    <section id="screen-goals" class="screen" aria-labelledby="goals-heading">
+      <div class="panel-card" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
+            <span style="font-size: 2.5rem;">📡</span>
+            <div>
+              <h2 id="goals-heading" class="section-title">MISI & TUJUAN PEMBELAJARAN</h2>
+              <p class="section-subtitle" style="margin-bottom: 0;">Komandan Galaksi memberikan 4 target utama untukmu dalam ekspedisi Bahasa Indonesia Kelas V ini:</p>
+            </div>
+          </div>
+
+          <div class="cards-grid-2">
+            <div class="goal-card">
+              <div class="goal-badge-num">1</div>
+              <div>
+                <h3 style="color: var(--primary-cyan); margin-bottom: 4px;">🗣️ Membaca Nyaring Ekspresif</h3>
+                <p>Melalui kegiatan berbicara, peserta didik mampu membaca cerita dengan <strong>volume suara, lafal, dan intonasi</strong> yang tepat sesuai isi bacaan.</p>
+              </div>
+            </div>
+
+            <div class="goal-card">
+              <div class="goal-badge-num">2</div>
+              <div>
+                <h3 style="color: var(--primary-cyan); margin-bottom: 4px;">🔍 Memahami Unsur Intrinsik</h3>
+                <p>Melalui kegiatan membaca dan menyimak, peserta didik mampu <strong>memahami unsur-unsur intrinsik</strong> dalam sebuah cerita.</p>
+              </div>
+            </div>
+
+            <div class="goal-card">
+              <div class="goal-badge-num">3</div>
+              <div>
+                <h3 style="color: var(--primary-cyan); margin-bottom: 4px;">✍️ Menuliskan Unsur Cerita</h3>
+                <p>Melalui kegiatan menulis, peserta didik mampu <strong>mengidentifikasi dan menuliskan unsur-unsur intrinsik cerita</strong> dengan benar.</p>
+              </div>
+            </div>
+
+            <div class="goal-card">
+              <div class="goal-badge-num">4</div>
+              <div>
+                <h3 style="color: var(--primary-cyan); margin-bottom: 4px;">🎤 Presentasi Percaya Diri</h3>
+                <p>Melalui kegiatan berbicara, peserta didik mampu <strong>mempresentasikan unsur-unsur intrinsik cerita</strong> secara jelas, tepat, dan menarik di depan kelas.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-welcome')">⬅️ Kembali</button>
+          <button type="button" class="btn btn-warning" style="font-size: 1.1rem;" onclick="App.goTo('screen-guide')">
+            📖 LIHAT PETUNJUK BERMAIN ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         LAYAR 3: PETUNJUK BERMAIN
+         ====================================================================== -->
+    <section id="screen-guide" class="screen" aria-labelledby="guide-heading">
+      <div class="panel-card" style="flex: 1; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h2 id="guide-heading" class="section-title">🧭 PETUNJUK EKSPEDISI ASTRONOT</h2>
+          <p class="section-subtitle">Ikuti 8 langkah petualangan berikut untuk menaklukkan kelima planet misterius!</p>
+
+          <div class="cards-grid-4">
+            <div class="step-card">
+              <div style="font-size: 2.2rem;">👨‍🚀</div>
+              <strong style="color: var(--accent-yellow);">1. Daftar Astronot</strong>
+              <p style="font-size: 0.9rem; margin-top: 4px;">Daftarkan namamu sebagai Astronot Cilik.</p>
+            </div>
+            <div class="step-card">
+              <div style="font-size: 2.2rem;">📖</div>
+              <strong style="color: var(--accent-yellow);">2. Baca Cerita</strong>
+              <p style="font-size: 0.9rem; margin-top: 4px;">Baca potongan cerita dengan lafal & intonasi tepat.</p>
+            </div>
+            <div class="step-card">
+              <div style="font-size: 2.2rem;">✅</div>
+              <strong style="color: var(--accent-yellow);">3. Konfirmasi Baca</strong>
+              <p style="font-size: 0.9rem; margin-top: 4px;">Tekan tombol <em>"Saya Sudah Membaca"</em>.</p>
+            </div>
+            <div class="step-card">
+              <div style="font-size: 2.2rem;">🚀</div>
+              <strong style="color: var(--accent-yellow);">4. Roket Meluncur</strong>
+              <p style="font-size: 0.9rem; margin-top: 4px;">Roket akan meluncur menuju planet tujuan.</p>
+            </div>
+            <div class="step-card">
+              <div style="font-size: 2.2rem;">🧩</div>
+              <strong style="color: var(--accent-yellow);">5. Selesaikan Misi</strong>
+              <p style="font-size: 0.9rem; margin-top: 4px;">Pecahkan tantangan pilihan ganda & menjodohkan.</p>
+            </div>
+            <div class="step-card">
+              <div style="font-size: 2.2rem;">🏅</div>
+              <strong style="color: var(--accent-yellow);">6. Raih Reward</strong>
+              <p style="font-size: 0.9rem; margin-top: 4px;">Kumpulkan poin, bintang, dan badge 3D.</p>
+            </div>
+            <div class="step-card">
+              <div style="font-size: 2.2rem;">🪐</div>
+              <strong style="color: var(--accent-yellow);">7. Jelajahi 5 Planet</strong>
+              <p style="font-size: 0.9rem; margin-top: 4px;">Buka planet satu per satu hingga tuntas.</p>
+            </div>
+            <div class="step-card">
+              <div style="font-size: 2.2rem;">🎓</div>
+              <strong style="color: var(--accent-yellow);">8. Sertifikat Ahli</strong>
+              <p style="font-size: 0.9rem; margin-top: 4px;">Isi catatan presentasi & cetak sertifikatmu!</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-goals')">⬅️ Tujuan Belajar</button>
+          <button type="button" class="btn btn-success" style="font-size: 1.15rem;" onclick="App.goTo('screen-map')">
+            🚀 MULAI MISI PERTAMA
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         LAYAR 4: PETA GALAKSI INTERAKTIF
+         ====================================================================== -->
+    <section id="screen-map" class="screen" aria-labelledby="map-heading">
+      <div class="galaxy-map-wrapper">
+        <div class="commander-banner">
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink: 0;">
+            <circle cx="32" cy="32" r="30" fill="#1e3a8a" stroke="#facc15" stroke-width="3"/>
+            <circle cx="32" cy="34" r="18" fill="#fde68a"/>
+            <path d="M14 24 Q32 8 50 24 Z" fill="#0284c7"/>
+            <rect x="22" y="14" width="20" height="6" rx="3" fill="#facc15"/>
+            <circle cx="26" cy="33" r="2.5" fill="#0f172a"/>
+            <circle cx="38" cy="33" r="2.5" fill="#0f172a"/>
+            <path d="M26 41 Q32 46 38 41" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h2 id="map-heading" style="color: var(--accent-yellow); font-size: 1.3rem;">🛰️ PETA GALAKSI EKSPEDISI CERITA</h2>
+            <p id="commander-map-msg" style="font-size: 0.98rem;">
+              "Halo Astronot! Pilih planet yang menyala untuk memulai misi mengungkap unsur intrinsik cerita <strong>Petualangan Kelinci Kecil dan Burung Pipit</strong>!"
+            </p>
+          </div>
+        </div>
+
+        <!-- Jalur 5 Planet -->
+        <div class="planets-track" id="planets-container" role="list">
+          <!-- Dirender dinamis oleh JavaScript -->
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-guide')">📖 Petunjuk Bermain</button>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-purple" id="btn-to-notebook" onclick="App.goTo('screen-notebook')">
+              📓 Buku Catatan Astronot
+            </button>
+            <button type="button" class="btn btn-warning" id="btn-to-certificate" onclick="App.goTo('screen-final')" style="display: none;">
+              🏆 Lihat Sertifikat & Hasil Akhir
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         LAYAR 5: MISI PLANET (TAHAP A, B, C)
+         ====================================================================== -->
+    <section id="screen-planet" class="screen" aria-labelledby="planet-mission-title">
+      <div class="panel-card" style="flex: 1; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+          <div>
+            <h2 id="planet-mission-title" class="section-title" style="font-size: 1.5rem;">PLANET 1: PLANET TOKOH</h2>
+            <p id="planet-mission-desc" style="color: var(--primary-cyan); font-weight: 700;">Misi: Mengenali tokoh dan sifatnya.</p>
+          </div>
+
+          <div class="stage-tabs" role="tablist">
+            <span class="stage-pill active" id="tab-stage-a">Tahap A: Baca Cerita</span>
+            <span class="stage-pill" id="tab-stage-b">Tahap B: Meluncur</span>
+            <span class="stage-pill" id="tab-stage-c">Tahap C: Tantangan Misi</span>
+          </div>
+        </div>
+
+        <!-- TAHAP A: BACA CERITA -->
+        <div id="stage-a-view" class="reading-layout">
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="story-box" id="story-text-container" tabindex="0" aria-label="Teks Bacaan Cerita">
+              <!-- Konten cerita potongan planet dimuat di sini -->
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="button" class="btn btn-primary" onclick="App.toggleReadAloudMode()">
+                  📢 BACA NYARING
+                </button>
+                <button type="button" class="btn btn-purple" id="btn-tts" onclick="App.speakStory()">
+                  🔊 BANTUAN SUARA
+                </button>
+              </div>
+              <button type="button" class="btn btn-success" style="font-size: 1.08rem;" onclick="App.confirmStoryRead()">
+                ✅ SAYA SUDAH MEMBACA
+              </button>
+            </div>
+          </div>
+
+          <aside class="reading-tips">
+            <div>
+              <div id="story-scene-illustration" style="text-align: center; margin-bottom: 10px;"></div>
+              <h3 style="color: var(--accent-yellow); font-size: 1.1rem; margin-bottom: 8px;">🎙️ Pengingat Membaca Nyaring:</h3>
+              <ul class="tips-list">
+                <li><strong>Volume Jelas:</strong> Suara harus terdengar jelas oleh seluruh kelas.</li>
+                <li><strong>Tanda Baca:</strong> Berhenti sejenak saat bertemu tanda koma (,) dan titik (.).</li>
+                <li><strong>Tanda Tanya (?):</strong> Gunakan intonasi bertanya yang naik di akhir kalimat.</li>
+                <li><strong>Tanda Seru (!):</strong> Gunakan intonasi ekspresif penuh semangat atau terkejut.</li>
+                <li><strong>Bagian Sedih/Menyesal:</strong> Gunakan nada lembut dan penuh penghayatan.</li>
+              </ul>
+            </div>
+            <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-map')">⬅️ Kembali ke Peta</button>
+          </aside>
+        </div>
+
+        <!-- TAHAP B: ANIMASI PERJALANAN ROKET -->
+        <div id="stage-b-view" class="launch-stage" style="display: none;">
+          <div class="speed-lines" aria-hidden="true"></div>
+          <div id="rocket-anim-wrapper">
+            <svg width="140" height="220" viewBox="0 0 120 260" aria-hidden="true">
+              <path d="M40 190 Q60 258 80 190 Z" fill="#f97316"/>
+              <path d="M48 190 Q60 235 72 190 Z" fill="#fef08a"/>
+              <path d="M28 140 L4 185 L34 175 Z" fill="#ef4444"/>
+              <path d="M92 140 L116 185 L86 175 Z" fill="#ef4444"/>
+              <path d="M60 10 C25 60 25 140 32 185 L88 185 C95 140 95 60 60 10 Z" fill="#ffffff"/>
+              <path d="M60 10 C45 30 38 48 35 60 L85 60 C82 48 75 30 60 10 Z" fill="#ef4444"/>
+              <circle cx="60" cy="105" r="22" fill="#0284c7" stroke="#facc15" stroke-width="4"/>
+              <circle cx="60" cy="105" r="15" fill="#0f172a"/>
+            </svg>
+          </div>
+          <h3 id="launch-countdown-text" style="font-size: 2.2rem; font-weight: 900; color: var(--accent-yellow); margin-top: 12px;">
+            3... 2... 1... MELUNCUR!
+          </h3>
+          <p id="launch-commander-text" style="font-size: 1.15rem; max-width: 650px; margin-top: 10px; color: #e0f2fe;">
+            "Hebat, Astronot! Roket melesat menembus galaksi menuju planet tujuan!"
+          </p>
+        </div>
+
+        <!-- TAHAP C: TANTANGAN MISI (MATERI + 3 SOAL PER PLANET + AKTIVITAS INTERAKTIF) -->
+        <div id="stage-c-view" class="mission-workspace" style="display: none;">
+          <div class="material-box">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true" style="flex-shrink: 0;">
+                <ellipse cx="32" cy="36" rx="22" ry="18" fill="#4ade80"/>
+                <line x1="22" y1="20" x2="16" y2="8" stroke="#4ade80" stroke-width="4"/>
+                <circle cx="16" cy="8" r="4" fill="#facc15"/>
+                <line x1="42" y1="20" x2="48" y2="8" stroke="#4ade80" stroke-width="4"/>
+                <circle cx="48" cy="8" r="4" fill="#facc15"/>
+                <circle cx="24" cy="34" r="5" fill="#0f172a"/>
+                <circle cx="40" cy="34" r="5" fill="#0f172a"/>
+                <path d="M26 44 Q32 49 38 44" stroke="#0f172a" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </svg>
+              <div>
+                <strong style="color: var(--success-green); font-size: 0.95rem;">👾 Petunjuk Alien Zorg:</strong>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Pelajari ringkasan materi ini untuk memecahkan tantangan!</p>
+              </div>
+            </div>
+
+            <div id="planet-material-content" style="font-size: 0.95rem; line-height: 1.55;"></div>
+
+            <div id="planet-interactive-lab" class="minigame-card"></div>
+
+            <div style="margin-top: auto; display: flex; gap: 8px;">
+              <button type="button" class="btn btn-ghost" style="width: 100%;" onclick="App.switchPlanetStage('A')">
+                📖 Baca Ulang Cerita
+              </button>
+            </div>
+          </div>
+
+          <div class="quiz-box">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <div class="question-nav" id="planet-question-tabs"></div>
+                <span id="question-type-tag" class="stat-pill" style="font-size: 0.82rem;">Pilihan Ganda</span>
+              </div>
+
+              <h3 id="question-prompt" style="font-size: 1.2rem; margin: 10px 0; color: #fff;"></h3>
+
+              <div id="mc-options-container" class="options-grid"></div>
+
+              <div id="matching-container" style="display: none;">
+                <p style="font-size: 0.9rem; color: var(--accent-yellow); margin-bottom: 6px;">
+                  👉 Ketuk satu pernyataan di <strong>Kolom Kiri</strong>, lalu ketuk pasangannya yang tepat di <strong>Kolom Kanan</strong>!
+                </p>
+                <div class="matching-grid">
+                  <div class="match-col" id="match-left-col"></div>
+                  <div class="match-col" id="match-right-col"></div>
+                </div>
+              </div>
+
+              <div id="quiz-feedback" class="feedback-box" role="alert"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; flex-wrap: wrap; gap: 10px;">
+              <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-map')">🗺️ Peta Galaksi</button>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-primary" id="btn-next-question" onclick="App.nextQuestionInPlanet()">
+                  Soal Berikutnya ➡️
+                </button>
+                <button type="button" class="btn btn-success" id="btn-complete-planet" style="display: none;" onclick="App.finishCurrentPlanet()">
+                  🌟 SELESAIKAN MISI PLANET!
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         LAYAR 6: BUKU CATATAN & PRESENTASI ASTRONOT
+         ====================================================================== -->
+    <section id="screen-notebook" class="screen" aria-labelledby="notebook-heading">
+      <div class="panel-card" id="printable-notes-area" style="flex: 1; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 id="notebook-heading" class="section-title">📓 BUKU CATATAN MISI ASTRONOT</h2>
+            <p class="section-subtitle" style="margin-bottom: 0;">Tuliskan hasil penemuanmu tentang unsur intrinsik cerita <em>"Petualangan Kelinci Kecil dan Burung Pipit"</em> untuk dipresentasikan di depan kelas!</p>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-success" onclick="App.saveNotes(true)">💾 Simpan Catatan</button>
+            <button type="button" class="btn btn-primary" onclick="App.printNotes()">🖨️ Cetak Catatan</button>
+          </div>
+        </div>
+
+        <div class="notebook-grid">
+          <div class="note-field">
+            <label style="font-weight: 800; color: var(--primary-cyan); display: block; margin-bottom: 4px;">
+              1. Tokoh & Penokohan (Siapa saja tokohnya, tokoh utama, dan sifatnya?)
+            </label>
+            <textarea id="note-tokoh" oninput="App.autoSaveNotes()" placeholder="Tulis jawabanmu di sini..."></textarea>
+          </div>
+
+          <div class="note-field">
+            <label style="font-weight: 800; color: var(--primary-cyan); display: block; margin-bottom: 4px;">
+              2. Latar Cerita (Di mana, kapan, dan bagaimana suasananya?)
+            </label>
+            <textarea id="note-latar" oninput="App.autoSaveNotes()" placeholder="Tulis jawabanmu di sini..."></textarea>
+          </div>
+
+          <div class="note-field">
+            <label style="font-weight: 800; color: var(--primary-cyan); display: block; margin-bottom: 4px;">
+              3. Alur Cerita (Awal cerita, masalah yang dialami, dan penyelesaiannya?)
+            </label>
+            <textarea id="note-alur" oninput="App.autoSaveNotes()" placeholder="Tulis jawabanmu di sini..."></textarea>
+          </div>
+
+          <div class="note-field">
+            <label style="font-weight: 800; color: var(--primary-cyan); display: block; margin-bottom: 4px;">
+              4. Sudut Pandang (Sudut pandang apa yang digunakan & apa buktinya?)
+            </label>
+            <textarea id="note-sudut" oninput="App.autoSaveNotes()" placeholder="Tulis jawabanmu di sini..."></textarea>
+          </div>
+
+          <div class="note-field" style="grid-column: 1 / -1;">
+            <label style="font-weight: 800; color: var(--primary-cyan); display: block; margin-bottom: 4px;">
+              5. Amanat / Pesan Moral (Apa pelajaran dalam cerita & cara menerapkannya sehari-hari?)
+            </label>
+            <textarea id="note-amanat" oninput="App.autoSaveNotes()" placeholder="Tulis jawabanmu di sini..."></textarea>
+          </div>
+        </div>
+
+        <div class="presentation-script">
+          <strong style="color: #b45309; font-size: 1.05rem;">🎤 PANDUAN PRESENTASI DI DEPAN KELAS:</strong>
+          <p id="presentation-preview-text" style="margin-top: 6px;">
+            "Selamat pagi, teman-teman. Saya <strong>[Nama Astronot]</strong> akan mempresentasikan unsur intrinsik cerita <em>Petualangan Kelinci Kecil dan Burung Pipit</em>. Unsur intrinsik yang pertama adalah tokoh dan penokohan...."
+          </p>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-map')">⬅️ Kembali ke Peta Galaksi</button>
+          <button type="button" class="btn btn-warning" id="btn-finish-all" onclick="App.goTo('screen-final')">
+            🏆 KE HALAMAN SERTIFIKAT & HASIL AKHIR ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         LAYAR 7: HALAMAN AKHIR & SERTIFIKAT ASTRONOT
+         ====================================================================== -->
+    <section id="screen-final" class="screen" aria-labelledby="final-heading">
+      <div class="panel-card" style="flex: 1;">
+        <div style="text-align: center;">
+          <h2 id="final-heading" class="section-title" style="font-size: 2rem;">🎉 SELAMAT! MISI GALAKSI BERHASIL DISELESAIKAN!</h2>
+          <p class="section-subtitle">Kamu telah menjelajahi semesta cerita dan membuktikan dirimu sebagai Astronot Cerdas!</p>
+        </div>
+
+        <div class="cards-grid-4" style="margin-bottom: 12px;">
+          <div class="step-card">
+            <div style="font-size: 1.6rem;">⭐</div>
+            <div>Total Poin</div>
+            <strong style="font-size: 1.5rem; color: var(--accent-yellow);" id="final-points">0 / 150</strong>
+          </div>
+          <div class="step-card">
+            <div style="font-size: 1.6rem;">🌟</div>
+            <div>Bintang Planet</div>
+            <strong style="font-size: 1.5rem; color: var(--accent-yellow);" id="final-stars">0 / 5</strong>
+          </div>
+          <div class="step-card">
+            <div style="font-size: 1.6rem;">🎯</div>
+            <div>Benar / Belum Tepat</div>
+            <strong style="font-size: 1.35rem; color: var(--success-green);" id="final-accuracy">0 Benar | 0 Salah</strong>
+          </div>
+          <div class="step-card">
+            <div style="font-size: 1.6rem;">📊</div>
+            <div>Nilai Evaluasi</div>
+            <strong style="font-size: 1.5rem; color: var(--primary-cyan);" id="final-percent">0%</strong>
+          </div>
+        </div>
+
+        <div class="badges-row" id="final-badges-container"></div>
+
+        <!-- SERTIFIKAT DIGITAL SIAP CETAK -->
+        <div id="certificate-area">
+          <div style="display: flex; justify-content: center; align-items: center; gap: 14px;">
+            <span style="font-size: 2.2rem;">🚀</span>
+            <span style="font-weight: 800; color: #0284c7; letter-spacing: 2px;">AKADEMI ASTRONOT BAHASA INDONESIA SD/MI</span>
+            <span style="font-size: 2.2rem;">🏅</span>
+          </div>
+          <h3 class="cert-title">SERTIFIKAT ASTRONOT AHLI UNSUR INTRINSIK CERITA</h3>
+          <p style="font-size: 1.05rem; color: #334155;">Diberikan dengan bangga kepada:</p>
+          <div class="cert-name" id="cert-student-name">Nama Astronot</div>
+          <p id="cert-student-meta" style="font-weight: 700; color: #475569; margin-bottom: 8px;">Kelas V SD/MI</p>
+          <p style="max-width: 720px; margin: 0 auto; font-size: 1.08rem; color: #1e293b;">
+            "Telah berhasil menyelesaikan lima misi eksplorasi galaksi dan memahami unsur intrinsik cerita <strong>Petualangan Kelinci Kecil dan Burung Pipit</strong> dengan sangat baik."
+          </p>
+          <div style="margin-top: 14px; font-size: 0.92rem; color: #475569; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 10px;">
+            <span><strong>Skor Akhir:</strong> <span id="cert-score-text">150 Poin (100%)</span></span>
+            <span><strong>Predikat:</strong> Astronot Utama Galaksi</span>
+            <span><strong>Tanggal:</strong> <span id="cert-date-text"></span></span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
+          <button type="button" class="btn btn-primary" onclick="App.openRecapModal()">📋 LIHAT REKAP JAWABAN</button>
+          <button type="button" class="btn btn-success" onclick="App.printCertificate()">🖨️ CETAK SERTIFIKAT</button>
+          <button type="button" class="btn btn-purple" onclick="App.goTo('screen-notebook')">📓 LIHAT CATATAN PRESENTASI</button>
+          <button type="button" class="btn btn-danger" onclick="App.confirmReset()">🔄 ULANGI PETUALANGAN</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL PENGATURAN AKSESIBILITAS
+       ======================================================================== -->
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <h3 id="settings-title" class="section-title" style="font-size: 1.4rem;">⚙️ Pengaturan Aksesibilitas & Navigasi</h3>
+        <button type="button" class="btn btn-ghost" onclick="App.closeModal('modal-settings')">✖ Tutup</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <button type="button" class="btn btn-primary" onclick="App.changeFontSize(0.1)">🔍+ Perbesar Teks</button>
+        <button type="button" class="btn btn-primary" onclick="App.changeFontSize(-0.1)">🔍- Perkecil Teks</button>
+        <button type="button" class="btn btn-warning" onclick="App.toggleHighContrast()">🌓 Mode Kontras Tinggi</button>
+        <button type="button" class="btn btn-purple" onclick="App.toggleLargeTouch()">👆 Tombol Sentuh Besar</button>
+        <button type="button" class="btn btn-success" id="btn-toggle-sound" onclick="App.toggleSound()">🔊 Suara Efek: AKTIF</button>
+        <button type="button" class="btn btn-ghost" onclick="App.speakStory()">🗣️ Baca Teks (TTS)</button>
+        <button type="button" class="btn btn-ghost" onclick="App.goTo('screen-welcome'); App.closeModal('modal-settings');">🏠 Ke Beranda</button>
+        <button type="button" class="btn btn-danger" onclick="App.closeModal('modal-settings'); App.confirmReset();">🔄 Reset Progres</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL PENGHARGAAN BADGE & BINTANG PLANET
+       ======================================================================== -->
+  <div id="modal-reward" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reward-title">
+    <div class="modal-card" style="text-align: center;">
+      <div style="font-size: 3.5rem; margin-bottom: 6px;">🌟🏅🌟</div>
+      <h3 id="reward-title" class="section-title">MISI PLANET BERHASIL!</h3>
+      <p id="reward-planet-name" style="color: var(--primary-cyan); font-weight: 800; font-size: 1.15rem;"></p>
+
+      <div id="reward-badge-visual" style="margin: 16px auto; max-width: 240px;"></div>
+
+      <p id="reward-commander-msg" style="background: rgba(255,255,255,0.08); padding: 14px; border-radius: 12px; margin-bottom: 18px;">
+        "Luar biasa, Astronot! Kamu mendapatkan +1 Bintang dan Badge Kehormatan!"
+      </p>
+
+      <button type="button" class="btn btn-warning" style="font-size: 1.1rem;" onclick="App.closeRewardAndContinue()">
+        🚀 LANJUTKAN EKSPEDISI
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL KONFIRMASI RESET PROGRES
+       ======================================================================== -->
+  <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card" style="text-align: center; max-width: 480px;">
+      <div style="font-size: 3rem; margin-bottom: 8px;">⚠️</div>
+      <h3 id="confirm-title" class="section-title" style="font-size: 1.4rem;">Mulai dari Awal?</h3>
+      <p style="margin-bottom: 20px; color: var(--text-muted);">
+        Seluruh progres planet, poin, bintang, badge, dan catatan yang tersimpan akan dihapus. Apakah kamu yakin?
+      </p>
+      <div style="display: flex; justify-content: center; gap: 12px;">
+        <button type="button" class="btn btn-ghost" onclick="App.closeModal('modal-confirm')">Batal</button>
+        <button type="button" class="btn btn-danger" onclick="App.executeReset()">Ya, Hapus & Ulangi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL REKAP JAWABAN 15 SOAL
+       ======================================================================== -->
+  <div id="modal-recap" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="recap-title">
+    <div class="modal-card" style="max-width: 820px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <h3 id="recap-title" class="section-title" style="font-size: 1.4rem;">📋 Rekap Evaluasi 15 Soal Misi</h3>
+        <button type="button" class="btn btn-ghost" onclick="App.closeModal('modal-recap')">✖ Tutup</button>
+      </div>
+      <div id="recap-list-container" style="display: flex; flex-direction: column; gap: 10px;"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT MODULAR & LOGIKA PERMAINAN LENGKAP
+       ======================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * MODUL 1: EFEK SUARA WEB AUDIO API (OFFLINE TANPA FILE AUDIO EKSTERNAL)
+     * =========================================================================
+     */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      },
+      playTone(freq, type, duration, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.14, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      click() { this.playTone(520, 'sine', 0.08); },
+      correct() {
+        this.playTone(523.25, 'triangle', 0.14, 0);
+        this.playTone(659.25, 'triangle', 0.14, 0.1);
+        this.playTone(783.99, 'triangle', 0.25, 0.2);
+      },
+      wrong() {
+        this.playTone(260, 'sawtooth', 0.18, 0);
+        this.playTone(210, 'sawtooth', 0.24, 0.15);
+      },
+      launch() {
+        this.playTone(180, 'sawtooth', 0.6, 0);
+        this.playTone(320, 'sine', 0.8, 0.3);
+        this.playTone(640, 'triangle', 0.9, 0.6);
+      },
+      victory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.25, i * 0.12));
+      }
+    };
+
+    /**
+     * =========================================================================
+     * MODUL 2: DATA UTAMA CERITA, 5 PLANET, MATERI, & BANK 15 SOAL LENGKAP
+     * =========================================================================
+     */
+    const GAME_DATA = {
+      planets: [
+        {
+          id: 1,
+          code: 'PLANET 1',
+          name: 'Planet Tokoh',
+          fullName: 'PLANET 1 – PLANET TOKOH DAN PENOKOHAN',
+          subtitle: 'Misi: Mengenali tokoh dalam cerita dan sifat atau karakternya.',
+          badgeName: 'Detektif Tokoh Galaksi',
+          svgIcon: `<svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#0284c7"/><circle cx="38" cy="38" r="10" fill="#7dd3fc" opacity="0.6"/><circle cx="64" cy="58" r="7" fill="#0369a1"/><ellipse cx="50" cy="50" rx="46" ry="12" fill="none" stroke="#fde047" stroke-width="4" transform="rotate(-20 50 50)"/></svg>`,
+          sceneSvg: `<svg width="200" height="110" viewBox="0 0 220 120"><rect width="220" height="120" rx="14" fill="#1e3a8a"/><circle cx="70" cy="70" r="24" fill="#fff"/><ellipse cx="62" cy="40" rx="6" ry="18" fill="#fff"/><ellipse cx="78" cy="40" rx="6" ry="18" fill="#fff"/><circle cx="64" cy="66" r="3" fill="#000"/><circle cx="76" cy="66" r="3" fill="#000"/><circle cx="150" cy="64" r="18" fill="#f59e0b"/><polygon points="166,62 178,66 166,70" fill="#fde047"/></svg>`,
+          storyHtml: `
+            <p class="story-dialog">"Aduh, sakit!" Suara Kelinci Kecil menggelegar di sudut kebun Pak Rusa. Wajahnya tampak seputih kapas dan titik-titik air mulai membanjiri matanya.</p>
+            <p>Ia terduduk di tanah sambil memegangi kakinya. <span class="story-highlight">Burung Pipit</span>, yang sedang bertengger di dahan pohon dekat kebun itu, segera terbang menghampirinya.</p>
+            <p class="story-dialog">"Ada apa Kelinci Kecil?"</p>
+            <p class="story-dialog">"Kakiku terantuk batu lalu aku jatuh," jawab Kelinci Kecil sambil meringis kesakitan.</p>
+            <p class="story-dialog">"Apa yang kamu lakukan di sini?" tanya Burung Pipit.</p>
+            <p class="story-dialog">"Aku.. aku .. mmm.. aku mau mengambil wortel itu," Kelinci Kecil menunjuk ke arah tanaman wortel di kebun Pak Rusa.</p>
+            <p class="story-dialog">"Wah, kamu mau mengambil wortel Pak Rusa tanpa izin?" tanya Burung Pipit.</p>
+          `,
+          materialHtml: `
+            <p><strong>1. Tokoh Utama:</strong> Tokoh yang menjadi pusat cerita (<em>Kelinci Kecil</em>).</p>
+            <p><strong>2. Tokoh Tambahan:</strong> Tokoh yang mendukung jalannya cerita (<em>Burung Pipit, Pak Rusa, Pak Singa, Ibu Kelinci Kecil</em>).</p>
+            <p><strong>3. Penokohan:</strong> Sifat atau watak tokoh. Contoh: Burung Pipit bersifat <em>peduli dan bijaksana</em>, sedangkan Kelinci Kecil pada awal cerita bersifat <em>kurang patuh</em> namun akhirnya <em>mau mengakui kesalahan</em>.</p>
+          `,
+          labType: 'character-check',
+          questions: [
+            {
+              id: 'P1_Q1',
+              type: 'mc',
+              prompt: '1. Siapakah tokoh utama yang menjadi pusat cerita dalam kisah "Petualangan Kelinci Kecil dan Burung Pipit"?',
+              options: [
+                { text: 'Kelinci Kecil', correct: true },
+                { text: 'Pak Rusa', correct: false },
+                { text: 'Pak Singa', correct: false },
+                { text: 'Ibu Kelinci', correct: false }
+              ],
+              explanation: 'Tokoh utama adalah tokoh yang paling banyak diceritakan dari awal hingga akhir cerita, yaitu Kelinci Kecil.'
+            },
+            {
+              id: 'P1_Q2',
+              type: 'mc',
+              prompt: '2. Berdasarkan tindakan dan nasihatnya dalam cerita, bagaimanakah sifat Burung Pipit?',
+              options: [
+                { text: 'Peduli, ramah, dan bijaksana dalam menasihati teman', correct: true },
+                { text: 'Sombong dan suka mengejek teman yang terjatuh', correct: false },
+                { text: 'Penakut dan langsung terbang meninggalkan temannya', correct: false },
+                { text: 'Pemarah dan suka mengambil wortel di kebun', correct: false }
+              ],
+              explanation: 'Burung Pipit segera menghampiri Kelinci Kecil yang jatuh dan menasihatinya dengan santun agar meminta izin dan mematuhi Ibu.'
+            },
+            {
+              id: 'P1_Q3',
+              type: 'match',
+              prompt: '3. Jodohkan nama tokoh di kolom kiri dengan peran atau sifatnya yang tepat di kolom kanan!',
+              pairs: [
+                { left: 'Kelinci Kecil', right: 'Tokoh utama yang awalnya melanggar nasihat Ibu lalu menyesal' },
+                { left: 'Burung Pipit', right: 'Tokoh penolong yang peduli dan memberi nasihat baik' },
+                { left: 'Pak Singa', right: 'Raja hutan yang memerintahkan penghuni hutan tinggal di sarang' },
+                { left: 'Pak Rusa', right: 'Pemilik kebun wortel yang dermawan kepada hewan yang membantu' }
+              ],
+              explanation: 'Hebat! Kamu berhasil mengenali peran setiap tokoh: Kelinci Kecil (tokoh utama), Burung Pipit (penolong), Pak Singa (raja hutan), dan Pak Rusa (pemilik kebun).'
+            }
+          ]
+        },
+        {
+          id: 2,
+          code: 'PLANET 2',
+          name: 'Planet Latar',
+          fullName: 'PLANET 2 – PLANET LATAR CERITA',
+          subtitle: 'Misi: Menemukan latar tempat, waktu, dan suasana dalam cerita.',
+          badgeName: 'Penjelajah Latar Galaksi',
+          svgIcon: `<svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#059669"/><path d="M25 55 Q42 35 60 55 T82 48" stroke="#6ee7b7" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="38" cy="30" r="6" fill="#fef08a"/></svg>`,
+          sceneSvg: `<svg width="200" height="110" viewBox="0 0 220 120"><rect width="220" height="120" rx="14" fill="#064e3b"/><rect x="0" y="82" width="220" height="38" fill="#15803d"/><circle cx="180" cy="30" r="16" fill="#fde047"/><polygon points="50,82 60,55 70,82" fill="#f97316"/><polygon points="90,82 100,55 110,82" fill="#f97316"/><circle cx="145" cy="74" r="9" fill="#94a3b8"/></svg>`,
+          storyHtml: `
+            <p class="story-dialog">"I.. iya.. Aku melihat daun-daun tanaman wortel itu melambai-lambai memanggilku," jawab Kelinci Kecil dengan kepala tertunduk.</p>
+            <p class="story-dialog">"Sebaiknya kamu minta izin dulu ke Pak Rusa. Aku sering melihat Pak Rusa membagikan wortel-wortelnya ke binatang lain yang membantunya berkebun," Burung Pipit menjelaskan.</p>
+            <p class="story-dialog">"Mengapa kau berada di luar sarang? Pak Singa, raja hutan, memerintahkan supaya semua penghuni hutan tinggal di sarang masing-masing. Saat ini ada <span class="story-highlight">wabah penyakit yang sedang menyebar</span> ke seluruh hutan."</p>
+            <p class="story-dialog">"Aku bosan. Aku sudah dua minggu berdiam di sarang," jawab Kelinci Kecil. Pikirannya menari-nari teringat <span class="story-highlight">pesan Ibu tadi pagi</span>.</p>
+          `,
+          materialHtml: `
+            <p><strong>1. Latar Tempat:</strong> Lokasi terjadinya peristiwa (<em>sudut kebun Pak Rusa, dahan pohon dekat kebun, dan sarang</em>).</p>
+            <p><strong>2. Latar Waktu:</strong> Kapan peristiwa terjadi (<em>pagi hari saat Ibu memberi pesan, dan masa wabah penyakit sedang menyebar</em>).</p>
+            <p><strong>3. Latar Suasana:</strong> Perasaan atau situasi dalam cerita (<em>kesakitan, terkejut, cemas, menyesal, dan akhirnya lega</em>).</p>
+          `,
+          labType: 'setting-group',
+          questions: [
+            {
+              id: 'P2_Q1',
+              type: 'mc',
+              prompt: '1. Di manakah lokasi Kelinci Kecil terantuk batu hingga terjatuh kesakitan?',
+              options: [
+                { text: 'Di sudut kebun Pak Rusa', correct: true },
+                { text: 'Di dalam sarang Ibu Kelinci', correct: false },
+                { text: 'Di istana milik Pak Singa', correct: false },
+                { text: 'Di tepi sungai di tengah hutan', correct: false }
+              ],
+              explanation: 'Pada awal cerita disebutkan jelas: "Suara Kelinci Kecil menggelegar di sudut kebun Pak Rusa."'
+            },
+            {
+              id: 'P2_Q2',
+              type: 'mc',
+              prompt: '2. Bagaimanakah suasana atau perasaan yang dialami Kelinci Kecil saat terjatuh dan ketahuan hendak mengambil wortel tanpa izin?',
+              options: [
+                { text: 'Kesakitan, terkejut, dan malu/menyesal', correct: true },
+                { text: 'Gembira ria dan tertawa terbahak-bahak', correct: false },
+                { text: 'Marah besar kepada Burung Pipit', correct: false },
+                { text: 'Mengantuk dan tertidur pulas di kebun', correct: false }
+              ],
+              explanation: 'Kelinci Kecil meringis kesakitan karena kakinya terantuk batu, wajahnya pucat, lalu menunduk malu dan menyesal.'
+            },
+            {
+              id: 'P2_Q3',
+              type: 'match',
+              prompt: '3. Jodohkan kutipan cerita di kolom kiri dengan jenis latar yang tepat di kolom kanan!',
+              pairs: [
+                { left: 'Sudut kebun Pak Rusa dan dahan pohon dekat kebun', right: 'Latar Tempat' },
+                { left: 'Tadi pagi saat Ibu berpesan & masa wabah penyakit menyebar', right: 'Latar Waktu' },
+                { left: 'Kelinci Kecil meringis kesakitan dan menangis', right: 'Latar Suasana Sakit & Cemas' },
+                { left: 'Pipi Kelinci Kecil merona merah dan berbicara lirih', right: 'Latar Suasana Malu & Menyesal' }
+              ],
+              explanation: 'Tepat sekali! Latar tempat menunjukkan lokasi, latar waktu menunjukkan kapan terjadi, dan latar suasana menunjukkan situasi perasaan.'
+            }
+          ]
+        },
+        {
+          id: 3,
+          code: 'PLANET 3',
+          name: 'Planet Alur',
+          fullName: 'PLANET 3 – PLANET ALUR CERITA',
+          subtitle: 'Misi: Menyusun rangkaian peristiwa cerita dari awal hingga akhir.',
+          badgeName: 'Master Alur Galaksi',
+          svgIcon: `<svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#d97706"/><path d="M22 65 L42 42 L58 56 L78 30" stroke="#fef08a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="78" cy="30" r="6" fill="#ffffff"/></svg>`,
+          sceneSvg: `<svg width="200" height="110" viewBox="0 0 220 120"><rect width="220" height="120" rx="14" fill="#451a03"/><circle cx="42" cy="60" r="18" fill="#f59e0b"/><text x="37" y="66" fill="#000" font-weight="bold">1</text><line x1="62" y1="60" x2="90" y2="60" stroke="#fde047" stroke-width="4"/><circle cx="110" cy="60" r="18" fill="#f59e0b"/><text x="105" y="66" fill="#000" font-weight="bold">2</text><line x1="130" y1="60" x2="158" y2="60" stroke="#fde047" stroke-width="4"/><circle cx="178" cy="60" r="18" fill="#22c55e"/><text x="173" y="66" fill="#000" font-weight="bold">3</text></svg>`,
+          storyHtml: `
+            <p class="story-dialog">"Ibuku bilang hanya induk-induk binatang yang boleh keluar secara bergantian untuk mencari persediaan makanan. Bila bertemu dengan binatang lain, tidak ada yang boleh bersentuhan. Harus menjaga jarak dan kebersihan supaya tidak tertular penyakit ini."</p>
+            <p class="story-dialog">"Ibumu benar. Kau seharusnya mematuhi perkataannya," tegas Burung Pipit.</p>
+            <p class="story-dialog">"Kau bisa membantu Ibu membersihkan sarang, memasak atau berolahraga bersama," saran Burung Pipit.</p>
+            <p>Pipi Kelinci Kecil merona kemerahan. Lalu, ia berkata dengan suara lirih. <span class="story-highlight">"Ibuku pun mengatakan hal yang sama, tetapi aku tidak mengacuhkannya. Diam-diam, aku pergi dari sarang dan inilah yang terjadi."</span></p>
+          `,
+          materialHtml: `
+            <p><strong>1. Pengertian Alur:</strong> Rangkaian peristiwa yang saling berhubungan dan membentuk jalannya cerita dari awal hingga akhir.</p>
+            <p><strong>2. Jenis Alur:</strong> Cerita ini menggunakan <strong>alur maju</strong> karena peristiwa diceritakan secara berurutan mulai dari keluar sarang, terjatuh, dinasihati, hingga pulang meminta maaf.</p>
+          `,
+          labType: 'plot-order',
+          questions: [
+            {
+              id: 'P3_Q1',
+              type: 'mc',
+              prompt: '1. Jenis alur apakah yang digunakan dalam cerita "Petualangan Kelinci Kecil dan Burung Pipit"?',
+              options: [
+                { text: 'Alur maju, karena peristiwa diceritakan secara runtut dari awal hingga akhir', correct: true },
+                { text: 'Alur mundur, karena dimulai dari saat Kelinci Kecil sudah tua', correct: false },
+                { text: 'Alur acak, karena peristiwa tidak saling berhubungan', correct: false },
+                { text: 'Alur melingkar, karena tidak ada penyelesaian masalah', correct: false }
+              ],
+              explanation: 'Cerita menggunakan alur maju karena urutan kejadian disampaikan secara kronologis dari awal Kelinci Kecil keluar sarang hingga ia pulang meminta maaf.'
+            },
+            {
+              id: 'P3_Q2',
+              type: 'mc',
+              prompt: '2. Peristiwa apa yang terjadi tepat SETELAH Kelinci Kecil terantuk batu dan terjatuh?',
+              options: [
+                { text: 'Burung Pipit segera terbang menghampiri dan menanyakan keadaannya', correct: true },
+                { text: 'Pak Singa datang menghukum Kelinci Kecil di kebun', correct: false },
+                { text: 'Pak Rusa memberikan sekeranjang penuh wortel segar', correct: false },
+                { text: 'Kelinci Kecil langsung tertidur di kebun wortel', correct: false }
+              ],
+              explanation: 'Setelah Kelinci Kecil terduduk memegangi kakinya yang sakit, Burung Pipit yang bertengger di dahan pohon segera terbang menghampirinya.'
+            },
+            {
+              id: 'P3_Q3',
+              type: 'match',
+              prompt: '3. Jodohkan tahapan alur di kolom kiri dengan peristiwa yang sesuai di kolom kanan!',
+              pairs: [
+                { left: 'Awal Cerita (Pengenalan)', right: 'Kelinci Kecil diam-diam keluar sarang saat wabah untuk mengambil wortel' },
+                { left: 'Munculnya Masalah (Konflik)', right: 'Kelinci Kecil terantuk batu, terjatuh kesakitan, dan ketahuan tanpa izin' },
+                { left: 'Puncak Kesadaran (Klimaks)', right: 'Burung Pipit menasihati dan Kelinci Kecil sadar telah mengabaikan pesan Ibu' },
+                { left: 'Penyelesaian (Akhir Cerita)', right: 'Kelinci Kecil bergegas pulang untuk meminta maaf dan berjanji tidak mengulangi' }
+              ],
+              explanation: 'Luar biasa! Struktur alur terdiri dari pengenalan, munculnya masalah, kesadaran/klimaks, dan penyelesaian.'
+            }
+          ]
+        },
+        {
+          id: 4,
+          code: 'PLANET 4',
+          name: 'Planet Sudut Pandang',
+          fullName: 'PLANET 4 – PLANET SUDUT PANDANG',
+          subtitle: 'Misi: Mengenali posisi pengarang dalam menyampaikan cerita.',
+          badgeName: 'Pengamat Galaksi',
+          svgIcon: `<svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#7e22ce"/><ellipse cx="50" cy="50" rx="22" ry="13" fill="#f3e8ff"/><circle cx="50" cy="50" r="7" fill="#3b0764"/></svg>`,
+          sceneSvg: `<svg width="200" height="110" viewBox="0 0 220 120"><rect width="220" height="120" rx="14" fill="#3b0764"/><ellipse cx="110" cy="60" rx="58" ry="30" fill="#f3e8ff"/><circle cx="110" cy="60" r="16" fill="#6b21a8"/><circle cx="115" cy="55" r="5" fill="#fff"/></svg>`,
+          storyHtml: `
+            <p><span class="story-highlight">Ia</span> terduduk di tanah sambil memegangi kaki<span class="story-highlight">nya</span>. Burung Pipit, yang sedang bertengger di dahan pohon dekat kebun itu, segera terbang menghampiri<span class="story-highlight">nya</span>.</p>
+            <p>"Aku bosan. Aku sudah dua minggu berdiam di sarang," jawab Kelinci Kecil. Pikiran<span class="story-highlight">nya</span> menari-nari teringat pesan Ibu tadi pagi.</p>
+            <p>Pipi <span class="story-highlight">Kelinci Kecil</span> merona kemerahan. Lalu, <span class="story-highlight">ia</span> berkata dengan suara lirih.</p>
+          `,
+          materialHtml: `
+            <p><strong>1. Pengertian Sudut Pandang:</strong> Posisi atau cara pengarang menempatkan dirinya dalam bercerita.</p>
+            <p><strong>2. Sudut Pandang Orang Ketiga:</strong> Pengarang berada di luar cerita dan menyebut tokoh menggunakan <strong>nama tokoh</strong> (<em>Kelinci Kecil, Burung Pipit</em>) atau kata ganti orang ketiga seperti <strong>ia</strong> dan <strong>-nya</strong>.</p>
+            <p><strong>3. Ciri Serba Tahu:</strong> Pengarang mengetahui pikiran dan perasaan tokoh (contoh: <em>"Pikirannya menari-nari teringat pesan Ibu"</em>).</p>
+          `,
+          labType: 'pronoun-finder',
+          questions: [
+            {
+              id: 'P4_Q1',
+              type: 'mc',
+              prompt: '1. Sudut pandang apakah yang digunakan pengarang dalam cerita "Petualangan Kelinci Kecil dan Burung Pipit"?',
+              options: [
+                { text: 'Sudut pandang orang ketiga', correct: true },
+                { text: 'Sudut pandang orang pertama pelaku utama ("Aku")', correct: false },
+                { text: 'Sudut pandang orang kedua ("Kamu")', correct: false },
+                { text: 'Sudut pandang campuran tanpa tokoh', correct: false }
+              ],
+              explanation: 'Pengarang berada di luar cerita dan menceritakan para tokoh menggunakan nama tokoh serta kata ganti "ia" dan "-nya".'
+            },
+            {
+              id: 'P4_Q2',
+              type: 'mc',
+              prompt: '2. Manakah bukti kalimat yang menunjukkan bahwa cerita menggunakan sudut pandang orang ketiga serba tahu?',
+              options: [
+                { text: '"Pikirannya menari-nari teringat pesan Ibu tadi pagi."', correct: true },
+                { text: '"Aku bosan berdiam di sarang selama dua minggu."', correct: false },
+                { text: '"Apa yang kamu lakukan di kebun ini?"', correct: false },
+                { text: '"Terima kasih sudah menyadarkanku hari ini."', correct: false }
+              ],
+              explanation: 'Kalimat narasi tersebut menggunakan kata ganti "-nya" dan menunjukkan pengarang mengetahui isi pikiran Kelinci Kecil.'
+            },
+            {
+              id: 'P4_Q3',
+              type: 'match',
+              prompt: '3. Jodohkan bukti teks di kolom kiri dengan penjelasan sudut pandangnya di kolom kanan!',
+              pairs: [
+                { left: 'Penggunaan nama "Kelinci Kecil" dan "Burung Pipit" dalam narasi', right: 'Menunjukkan pengarang berada di luar cerita sebagai pencerita' },
+                { left: 'Kata ganti "ia" pada kalimat "Lalu, ia berkata dengan suara lirih"', right: 'Kata ganti orang ketiga tunggal pengganti tokoh Kelinci Kecil' },
+                { left: 'Akhiran "-nya" pada kata "kakinya" dan "menghampirinya"', right: 'Kata ganti milik/objek untuk sudut pandang orang ketiga' },
+                { left: 'Pengarang menceritakan isi pikiran dan janji dalam hati tokoh', right: 'Ciri pengarang orang ketiga yang serba tahu perasaan tokoh' }
+              ],
+              explanation: 'Sempurna! Kamu sudah memahami ciri-ciri sudut pandang orang ketiga dengan sangat teliti.'
+            }
+          ]
+        },
+        {
+          id: 5,
+          code: 'PLANET 5',
+          name: 'Planet Amanat',
+          fullName: 'PLANET 5 – PLANET AMANAT CERITA',
+          subtitle: 'Misi: Menemukan pesan moral dan nilai kebaikan dalam cerita.',
+          badgeName: 'Penjaga Nilai Kebajikan Galaksi',
+          svgIcon: `<svg width="96" height="96" viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#e11d48"/><path d="M50 70 C28 54 26 36 38 30 C45 27 50 34 50 34 C50 34 55 27 62 30 C74 36 72 54 50 70 Z" fill="#fef08a"/></svg>`,
+          sceneSvg: `<svg width="200" height="110" viewBox="0 0 220 120"><rect width="220" height="120" rx="14" fill="#4c0519"/><path d="M110 88 C75 64 72 36 90 28 C100 24 110 34 110 34 C110 34 120 24 130 28 C148 36 145 64 110 88 Z" fill="#fde047"/></svg>`,
+          storyHtml: `
+            <p class="story-dialog">"Sebaiknya kau segera pulang dan meminta maaf pada Ibumu," balas Burung Pipit.</p>
+            <p class="story-dialog">"Iya, aku akan segera melakukannya. Terima kasih, Burung Pipit sudah menyadarkanku."</p>
+            <p><span class="story-highlight">Kelinci Kecil bergegas pulang dan berjanji dalam hati tidak akan mengulangi perbuatan ini lagi.</span> Burung Pipit tersenyum dan terbang menjauh.</p>
+          `,
+          materialHtml: `
+            <p><strong>Pengertian Amanat:</strong> Pesan moral atau pelajaran berharga yang ingin disampaikan pengarang kepada pembaca.</p>
+            <p><strong>5 Amanat Penting Cerita Ini:</strong></p>
+            <ul style="padding-left: 18px;">
+              <li>Mematuhi nasihat orang tua.</li>
+              <li>Menaati aturan keselamatan dan kesehatan.</li>
+              <li>Tidak mengambil barang milik orang lain tanpa izin.</li>
+              <li>Berani mengakui kesalahan.</li>
+              <li>Segera meminta maaf dan tidak mengulangi kesalahan.</li>
+            </ul>
+          `,
+          labType: 'moral-choice',
+          questions: [
+            {
+              id: 'P5_Q1',
+              type: 'mc',
+              prompt: '1. Manakah amanat utama yang dapat kita pelajari dari peristiwa Kelinci Kecil yang diam-diam keluar sarang dan hendak mengambil wortel Pak Rusa?',
+              options: [
+                { text: 'Kita harus mematuhi nasihat orang tua dan tidak mengambil milik orang lain tanpa izin', correct: true },
+                { text: 'Kita boleh keluar rumah diam-diam asal tidak ada yang melihat', correct: false },
+                { text: 'Jika merasa bosan di rumah, kita bebas mengambil buah di kebun tetangga', correct: false },
+                { text: 'Aturan kesehatan hanya perlu ditaati oleh orang dewasa saja', correct: false }
+              ],
+              explanation: 'Cerita mengajarkan bahwa melanggar nasihat orang tua, mengabaikan aturan kesehatan, dan mengambil barang tanpa izin akan merugikan diri sendiri.'
+            },
+            {
+              id: 'P5_Q2',
+              type: 'mc',
+              prompt: '2. Sikap terpuji apakah yang ditunjukkan Kelinci Kecil pada akhir cerita setelah dinasihati Burung Pipit?',
+              options: [
+                { text: 'Berani mengakui kesalahan, bergegas pulang meminta maaf kepada Ibu, dan berjanji tidak mengulanginya', correct: true },
+                { text: 'Menyalahkan batu yang membuatnya terjatuh di kebun Pak Rusa', correct: false },
+                { text: 'Bersembunyi di balik pohon agar tidak dimarahi oleh Ibunya', correct: false },
+                { text: 'Tetap mengambil wortel Pak Rusa sebelum pulang ke sarang', correct: false }
+              ],
+              explanation: 'Mengakui kesalahan dengan jujur, meminta maaf, dan bertekad memperbaiki diri adalah sikap ksatria dan terpuji.'
+            },
+            {
+              id: 'P5_Q3',
+              type: 'match',
+              prompt: '3. Jodohkan peristiwa cerita di kolom kiri dengan pesan moral (amanat) yang tepat di kolom kanan!',
+              pairs: [
+                { left: 'Kelinci Kecil keluar sarang saat wabah tanpa mengacuhkan pesan Ibu', right: 'Mematuhi nasihat orang tua dan aturan kesehatan demi keselamatan bersama' },
+                { left: 'Kelinci Kecil ingin mengambil wortel Pak Rusa tanpa izin', right: 'Menghormati hak milik orang lain dan selalu meminta izin terlebih dahulu' },
+                { left: 'Kelinci Kecil mengaku salah dan segera pulang meminta maaf', right: 'Berani mengakui kesalahan, meminta maaf, dan tidak mengulanginya lagi' },
+                { left: 'Burung Pipit menyarankan membantu Ibu membersihkan sarang atau memasak', right: 'Mengisi waktu di rumah dengan kegiatan positif membantu orang tua' }
+              ],
+              explanation: 'Luar biasa! Kamu telah menuntaskan seluruh 15 tantangan galaksi dan memahami pesan moral cerita secara mendalam.'
+            }
+          ]
+        }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * MODUL 3: PENYIMPANAN AMAN LOCALSTORAGE & MANAJEMEN STATE
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'astronaut_adventure_mpi_v1';
+
+    function createInitialState() {
+      return {
+        student: { name: '', className: '', absent: '' },
+        registered: false,
+        unlockedPlanet: 1,
+        completedPlanets: [],
+        points: 0,
+        solvedQuestions: {},
+        wrongAttempts: 0,
+        storyReadPlanets: {},
+        shuffledOptionsMap: {},
+        notes: {
+          tokoh: '',
+          latar: '',
+          alur: '',
+          sudut: '',
+          amanat: ''
+        }
+      };
+    }
+
+    const Storage = {
+      load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(createInitialState(), parsed);
+        } catch (e) {
+          return createInitialState();
+        }
+      },
+      save(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      },
+      clear() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+      }
+    };
+
+    /**
+     * =========================================================================
+     * MODUL 4: KONTROLER UTAMA APLIKASI GAME EDUKASI
+     * =========================================================================
+     */
+    const App = {
+      state: Storage.load(),
+      currentPlanetId: 1,
+      currentStage: 'A',
+      currentQuestionIdx: 0,
+      selectedMatchLeft: null,
+      matchedPairsInCurrent: {},
+      fontScale: 1,
+      plotMiniItems: [
+        { order: 3, text: 'Kelinci Kecil terantuk batu dan terjatuh.' },
+        { order: 1, text: 'Kelinci Kecil diam-diam keluar sarang saat wabah.' },
+        { order: 5, text: 'Kelinci Kecil menyadari kesalahannya.' },
+        { order: 2, text: 'Ia ingin mengambil wortel Pak Rusa tanpa izin.' },
+        { order: 6, text: 'Ia berjanji pulang meminta maaf kepada Ibunya.' },
+        { order: 4, text: 'Burung Pipit datang menolong dan menasihatinya.' }
+      ],
+
+      init() {
+        this.initStarfield();
+        this.ensureShuffledOptions();
+        this.syncWelcomeScreen();
+        this.updateHUD();
+        this.loadNotesToForm();
+        this.setCertificateDate();
+      },
+
+      ensureShuffledOptions() {
+        let changed = false;
+        GAME_DATA.planets.forEach(planet => {
+          planet.questions.forEach(q => {
+            if (q.type === 'mc' && !this.state.shuffledOptionsMap[q.id]) {
+              const indices = [0, 1, 2, 3];
+              for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+              }
+              this.state.shuffledOptionsMap[q.id] = indices;
+              changed = true;
+            }
+          });
+        });
+        if (changed) Storage.save(this.state);
+      },
+
+      goTo(screenId) {
+        SoundFX.click();
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById(screenId);
+        if (target) target.classList.add('active');
+
+        if (screenId === 'screen-map') this.renderGalaxyMap();
+        if (screenId === 'screen-notebook') this.updatePresentationPreview();
+        if (screenId === 'screen-final') this.renderFinalScreen();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      handleRegister(e) {
+        e.preventDefault();
+        const nameVal = document.getElementById('input-name').value.trim();
+        if (!nameVal) return;
+
+        this.state.student.name = nameVal;
+        this.state.student.className = document.getElementById('input-class').value.trim() || 'Kelas V SD/MI';
+        this.state.student.absent = document.getElementById('input-absent').value.trim();
+        this.state.registered = true;
+
+        Storage.save(this.state);
+        SoundFX.victory();
+        this.updateHUD();
+        this.goTo('screen-goals');
+      },
+
+      syncWelcomeScreen() {
+        const regBox = document.getElementById('register-box');
+        const retBox = document.getElementById('returning-box');
+        if (this.state.registered && this.state.student.name) {
+          regBox.style.display = 'none';
+          retBox.style.display = 'block';
+          document.getElementById('returning-name').textContent = this.state.student.name;
+          document.getElementById('returning-summary').textContent =
+            `Poin: ${this.state.points} | Bintang: ${this.state.completedPlanets.length}/5 | Soal Selesai: ${Object.keys(this.state.solvedQuestions).length}/15`;
+        } else {
+          regBox.style.display = 'block';
+          retBox.style.display = 'none';
+        }
+      },
+
+      confirmReset() {
+        SoundFX.click();
+        document.getElementById('modal-confirm').classList.add('open');
+      },
+
+      executeReset() {
+        Storage.clear();
+        this.state = createInitialState();
+        this.ensureShuffledOptions();
+        this.closeModal('modal-confirm');
+        document.getElementById('astronaut-form').reset();
+        this.syncWelcomeScreen();
+        this.updateHUD();
+        this.loadNotesToForm();
+        this.goTo('screen-welcome');
+      },
+
+      updateHUD() {
+        const name = this.state.registered ? this.state.student.name : 'Astronot Tamu';
+        const metaParts = [];
+        if (this.state.student.className) metaParts.push(this.state.student.className);
+        if (this.state.student.absent) metaParts.push(`Absen ${this.state.student.absent}`);
+        document.getElementById('hud-name').textContent = name;
+        document.getElementById('hud-meta').textContent = metaParts.join(' • ') || 'Kelas V SD/MI';
+
+        const solvedCount = Object.keys(this.state.solvedQuestions).length;
+        const starsCount = this.state.completedPlanets.length;
+
+        document.getElementById('hud-points').textContent = this.state.points;
+        document.getElementById('hud-stars').textContent = `${starsCount} / 5`;
+        document.getElementById('hud-planets').textContent = `${starsCount} / 5`;
+        document.getElementById('hud-questions').textContent = `${solvedCount} / 15`;
+      },
+
+      /* =======================================================================
+         PETA GALAKSI & SISTEM PENGUNCIAN PLANET BERURUTAN
+         ======================================================================= */
+      renderGalaxyMap() {
+        const container = document.getElementById('planets-container');
+        container.innerHTML = '';
+
+        GAME_DATA.planets.forEach(planet => {
+          const isCompleted = this.state.completedPlanets.includes(planet.id);
+          const isUnlocked = planet.id <= this.state.unlockedPlanet;
+
+          let statusClass = 'locked';
+          let statusLabel = '🔒 Terkunci';
+          let statusBg = 'rgba(100, 116, 139, 0.35)';
+
+          if (isCompleted) {
+            statusClass = 'completed';
+            statusLabel = '✅ Selesai ★';
+            statusBg = 'rgba(0, 230, 118, 0.25)';
+          } else if (isUnlocked) {
+            statusClass = 'unlocked';
+            statusLabel = '🚀 Misi Aktif';
+            statusBg = 'rgba(255, 214, 0, 0.28)';
+          }
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `planet-node ${statusClass}`;
+          card.disabled = !isUnlocked;
+          card.setAttribute('aria-label', `${planet.code} ${planet.name} - ${statusLabel}`);
+          card.innerHTML = `
+            <span style="font-weight: 900; color: var(--primary-cyan); font-size: 0.85rem;">${planet.code}</span>
+            <div class="planet-svg-box">${planet.svgIcon}</div>
+            <strong style="font-size: 1.15rem; color: #fff;">${planet.name}</strong>
+            <span class="planet-status-badge" style="background: ${statusBg}; color: #fff;">${statusLabel}</span>
+          `;
+
+          if (isUnlocked) {
+            card.onclick = () => this.openPlanetMission(planet.id);
+          }
+
+          container.appendChild(card);
+        });
+
+        const btnCert = document.getElementById('btn-to-certificate');
+        btnCert.style.display = this.state.completedPlanets.length === 5 ? 'inline-flex' : 'none';
+      },
+
+      openPlanetMission(planetId) {
+        if (planetId > this.state.unlockedPlanet) return;
+        SoundFX.click();
+        this.currentPlanetId = planetId;
+        const planet = GAME_DATA.planets.find(p => p.id === planetId);
+
+        document.getElementById('planet-mission-title').textContent = planet.fullName;
+        document.getElementById('planet-mission-desc').textContent = planet.subtitle;
+        document.getElementById('story-text-container').innerHTML = planet.storyHtml;
+        document.getElementById('story-scene-illustration').innerHTML = planet.sceneSvg;
+
+        this.goTo('screen-planet');
+        this.switchPlanetStage('A');
+      },
+
+      switchPlanetStage(stage) {
+        this.currentStage = stage;
+        const viewA = document.getElementById('stage-a-view');
+        const viewB = document.getElementById('stage-b-view');
+        const viewC = document.getElementById('stage-c-view');
+
+        const tabA = document.getElementById('tab-stage-a');
+        const tabB = document.getElementById('tab-stage-b');
+        const tabC = document.getElementById('tab-stage-c');
+
+        viewA.style.display = stage === 'A' ? 'grid' : 'none';
+        viewB.style.display = stage === 'B' ? 'flex' : 'none';
+        viewC.style.display = stage === 'C' ? 'grid' : 'none';
+
+        tabA.className = 'stage-pill ' + (stage === 'A' ? 'active' : 'done');
+        tabB.className = 'stage-pill ' + (stage === 'B' ? 'active' : (stage === 'C' ? 'done' : ''));
+        tabC.className = 'stage-pill ' + (stage === 'C' ? 'active' : '');
+
+        if (stage === 'C') {
+          this.initStageC();
+        }
+      },
+
+      toggleReadAloudMode() {
+        SoundFX.click();
+        const box = document.getElementById('story-text-container');
+        const current = box.style.fontSize;
+        box.style.fontSize = current === '1.48rem' ? '1.22rem' : '1.48rem';
+      },
+
+      speakStory() {
+        SoundFX.click();
+        if (!('speechSynthesis' in window)) {
+          this.showInlineToast('Peramban ini belum mendukung fitur suara otomatis. Silakan baca nyaring bersama guru!');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const box = document.getElementById('story-text-container');
+        const text = box ? box.innerText : '';
+        if (!text) return;
+
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'id-ID';
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      },
+
+      confirmStoryRead() {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        this.state.storyReadPlanets[this.currentPlanetId] = true;
+        Storage.save(this.state);
+
+        this.switchPlanetStage('B');
+        SoundFX.launch();
+
+        const planet = GAME_DATA.planets.find(p => p.id === this.currentPlanetId);
+        const rocketWrap = document.getElementById('rocket-anim-wrapper');
+        const countText = document.getElementById('launch-countdown-text');
+        const cmdText = document.getElementById('launch-commander-text');
+
+        rocketWrap.classList.remove('rocket-flying');
+        void rocketWrap.offsetWidth;
+        rocketWrap.classList.add('rocket-flying');
+
+        countText.textContent = '3... 2... 1... MELUNCUR!';
+        cmdText.textContent = `"Bagus sekali, ${this.state.student.name || 'Astronot'}! Roket melesat menuju ${planet.name}!"`;
+
+        setTimeout(() => {
+          countText.textContent = `🛸 MENDARAT DI ${planet.name.toUpperCase()}!`;
+          cmdText.textContent = `"Komandan Galaksi: Selamat datang di ${planet.name}! Pecahkan 3 tantangan misi untuk meraih badge ${planet.badgeName}!"`;
+        }, 1400);
+
+        setTimeout(() => {
+          if (this.currentStage === 'B') {
+            this.switchPlanetStage('C');
+          }
+        }, 2700);
+      },
+
+      /* =======================================================================
+         TAHAP C: MATERI, AKTIVITAS EKSPLORASI PLANET & 3 SOAL EVALUASI
+         ======================================================================= */
+      initStageC() {
+        const planet = GAME_DATA.planets.find(p => p.id === this.currentPlanetId);
+        document.getElementById('planet-material-content').innerHTML = planet.materialHtml;
+        this.renderPlanetInteractiveLab(planet);
+        this.currentQuestionIdx = 0;
+        this.renderQuestion();
+      },
+
+      renderPlanetInteractiveLab(planet) {
+        const lab = document.getElementById('planet-interactive-lab');
+        if (planet.labType === 'character-check') {
+          lab.innerHTML = `
+            <strong style="color: var(--accent-yellow); font-size: 0.92rem;">🔎 Cek Cepat Karakter Tokoh:</strong>
+            <p style="font-size: 0.84rem; margin: 4px 0;">Ketuk nama tokoh untuk melihat wataknya:</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              <button type="button" class="btn btn-ghost" style="padding: 5px 10px; font-size: 0.8rem;" onclick="document.getElementById('lab-char-info').textContent='Kelinci Kecil: Awalnya kurang patuh & tergesa-gesa, lalu menyesal dan bertanggung jawab.'">🐰 Kelinci Kecil</button>
+              <button type="button" class="btn btn-ghost" style="padding: 5px 10px; font-size: 0.8rem;" onclick="document.getElementById('lab-char-info').textContent='Burung Pipit: Peduli sesama, ramah, dan bijaksana memberi nasihat.'">🐦 Burung Pipit</button>
+              <button type="button" class="btn btn-ghost" style="padding: 5px 10px; font-size: 0.8rem;" onclick="document.getElementById('lab-char-info').textContent='Ibu Kelinci: Penyayang, tegas menjaga kesehatan & keselamatan anak.'">🐇 Ibu Kelinci</button>
+            </div>
+            <div id="lab-char-info" style="font-size: 0.84rem; color: var(--primary-cyan); margin-top: 6px; font-weight: 700;"></div>
+          `;
+        } else if (planet.labType === 'setting-group') {
+          lab.innerHTML = `
+            <strong style="color: var(--accent-yellow); font-size: 0.92rem;">🧭 Klasifikasi Latar Cepat:</strong>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+              <button type="button" class="btn btn-ghost" style="padding: 5px 10px; font-size: 0.8rem;" onclick="document.getElementById('lab-set-info').textContent='📍 Tempat: Sudut kebun Pak Rusa, dahan pohon dekat kebun, sarang.'">📍 Tempat</button>
+              <button type="button" class="btn btn-ghost" style="padding: 5px 10px; font-size: 0.8rem;" onclick="document.getElementById('lab-set-info').textContent='⏰ Waktu: Pagi hari saat Ibu berpesan & masa wabah penyakit menyebar.'">⏰ Waktu</button>
+              <button type="button" class="btn btn-ghost" style="padding: 5px 10px; font-size: 0.8rem;" onclick="document.getElementById('lab-set-info').textContent='💓 Suasana: Terkejut, sakit, cemas, menyesal, hingga lega.'">💓 Suasana</button>
+            </div>
+            <div id="lab-set-info" style="font-size: 0.84rem; color: var(--primary-cyan); margin-top: 6px; font-weight: 700;"></div>
+          `;
+        } else if (planet.labType === 'plot-order') {
+          this.renderPlotSorterLab(lab);
+        } else if (planet.labType === 'pronoun-finder') {
+          lab.innerHTML = `
+            <strong style="color: var(--accent-yellow); font-size: 0.9rem;">👁️ Detektor Kata Ganti Orang Ketiga:</strong>
+            <p style="font-size: 0.84rem; margin-top: 4px;">
+              Perhatikan kata bercetak kuning: <em>"<span style="color:#fde047; font-weight:800;">Ia</span> terduduk sambil memegangi kaki<span style="color:#fde047; font-weight:800;">nya</span>."</em><br>
+              Kata <strong>ia</strong> dan <strong>-nya</strong> menandakan pengarang memakai sudut pandang <strong>orang ketiga</strong>.
+            </p>
+          `;
+        } else {
+          lab.innerHTML = `
+            <strong style="color: var(--accent-yellow); font-size: 0.9rem;">💖 Refleksi Sikap Baik:</strong>
+            <p style="font-size: 0.84rem; margin-top: 4px;">
+              Ingat selalu 3 kunci kebajikan: <strong>Patuh kepada orang tua</strong>, <strong>meminta izin</strong> sebelum mengambil sesuatu, dan <strong>berani meminta maaf</strong> jika berbuat salah.
+            </p>
+          `;
+        }
+      },
+
+      /* Latihan Interaktif Urutan 6 Peristiwa (Sentuh / Klik Naik-Turun) */
+      renderPlotSorterLab(lab) {
+        const isCorrectOrder = this.plotMiniItems.every((item, idx) => item.order === idx + 1);
+        lab.innerHTML = `
+          <strong style="color: var(--accent-yellow); font-size: 0.88rem;">📜 Latihan Susun 6 Peristiwa (Klik ⬆️/⬇️):</strong>
+          <div style="max-height: 155px; overflow-y: auto; margin-top: 6px;">
+            ${this.plotMiniItems.map((item, idx) => `
+              <div class="sort-row">
+                <span><strong>${idx + 1}.</strong> ${item.text}</span>
+                <div style="display:flex; gap:3px; flex-shrink:0;">
+                  <button type="button" class="sort-btn-mini" onclick="App.movePlotItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>⬆️</button>
+                  <button type="button" class="sort-btn-mini" onclick="App.movePlotItem(${idx}, 1)" ${idx === this.plotMiniItems.length - 1 ? 'disabled' : ''}>⬇️</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="font-size: 0.8rem; margin-top: 4px; font-weight: 800; color: ${isCorrectOrder ? 'var(--success-green)' : 'var(--primary-cyan)'};">
+            ${isCorrectOrder ? '✅ Urutan 6 peristiwa sudah runtut dari awal hingga akhir!' : '💡 Susun peristiwa dari nomor 1 sampai 6 secara berurutan!'}
+          </div>
+        `;
+      },
+
+      movePlotItem(idx, dir) {
+        const target = idx + dir;
+        if (target < 0 || target >= this.plotMiniItems.length) return;
+        SoundFX.click();
+        [this.plotMiniItems[idx], this.plotMiniItems[target]] = [this.plotMiniItems[target], this.plotMiniItems[idx]];
+        const lab = document.getElementById('planet-interactive-lab');
+        this.renderPlotSorterLab(lab);
+      },
+
+      renderQuestion() {
+        const planet = GAME_DATA.planets.find(p => p.id === this.currentPlanetId);
+        const q = planet.questions[this.currentQuestionIdx];
+        const isSolved = !!this.state.solvedQuestions[q.id];
+
+        const tabsEl = document.getElementById('planet-question-tabs');
+        tabsEl.innerHTML = '';
+        planet.questions.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const itemSolved = !!this.state.solvedQuestions[item.id];
+          btn.className = `q-dot ${idx === this.currentQuestionIdx ? 'active' : ''} ${itemSolved ? 'solved' : ''}`;
+          btn.textContent = `Soal ${idx + 1} ${itemSolved ? '✓' : ''}`;
+          btn.onclick = () => {
+            SoundFX.click();
+            this.currentQuestionIdx = idx;
+            this.renderQuestion();
+          };
+          tabsEl.appendChild(btn);
+        });
+
+        document.getElementById('question-prompt').textContent = q.prompt;
+        const feedbackEl = document.getElementById('quiz-feedback');
+        feedbackEl.className = 'feedback-box';
+        feedbackEl.innerHTML = '';
+
+        const mcContainer = document.getElementById('mc-options-container');
+        const matchContainer = document.getElementById('matching-container');
+
+        if (q.type === 'mc') {
+          document.getElementById('question-type-tag').textContent = 'Pilihan Ganda (+10 Poin)';
+          mcContainer.style.display = 'grid';
+          matchContainer.style.display = 'none';
+          mcContainer.innerHTML = '';
+
+          const order = this.state.shuffledOptionsMap[q.id] || [0, 1, 2, 3];
+          const letters = ['A', 'B', 'C', 'D'];
+
+          order.forEach((origIdx, dispIdx) => {
+            const opt = q.options[origIdx];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'option-btn';
+            if (isSolved && opt.correct) {
+              btn.classList.add('correct');
+            }
+            btn.innerHTML = `<span class="opt-letter">${letters[dispIdx]}</span><span>${opt.text}</span>`;
+            btn.onclick = () => this.handleAnswerMC(q, opt, btn);
+            mcContainer.appendChild(btn);
+          });
+
+          if (isSolved) {
+            this.showFeedback(true, `BENAR! (+10 Poin sudah tercatat) ${q.explanation}`);
+          }
+        } else if (q.type === 'match') {
+          document.getElementById('question-type-tag').textContent = 'Menjodohkan 2 Kolom (+10 Poin)';
+          mcContainer.style.display = 'none';
+          matchContainer.style.display = 'block';
+          this.renderMatchingQuestion(q, isSolved);
+        }
+
+        this.updatePlanetActionButtons();
+      },
+
+      handleAnswerMC(q, opt, btnEl) {
+        const allBtns = document.querySelectorAll('#mc-options-container .option-btn');
+        allBtns.forEach(b => b.classList.remove('wrong'));
+
+        if (opt.correct) {
+          btnEl.classList.add('correct');
+          SoundFX.correct();
+
+          let bonusText = '';
+          if (!this.state.solvedQuestions[q.id]) {
+            this.state.solvedQuestions[q.id] = true;
+            this.state.points += 10;
+            Storage.save(this.state);
+            this.updateHUD();
+            bonusText = ' (+10 Poin!)';
+          }
+          this.showFeedback(true, `🎉 BENAR!${bonusText} ${q.explanation}`);
+          this.renderQuestion();
+        } else {
+          btnEl.classList.add('wrong');
+          SoundFX.wrong();
+          this.state.wrongAttempts += 1;
+          Storage.save(this.state);
+          this.showFeedback(false, `💡 BELUM TEPAT! Perhatikan kembali isi cerita dan petunjuk materi di sebelah kiri, lalu silakan coba pilih jawaban lain!`);
+        }
+      },
+
+      renderMatchingQuestion(q, isSolved) {
+        const leftCol = document.getElementById('match-left-col');
+        const rightCol = document.getElementById('match-right-col');
+        leftCol.innerHTML = '';
+        rightCol.innerHTML = '';
+
+        this.selectedMatchLeft = null;
+        if (isSolved) {
+          this.matchedPairsInCurrent = {};
+          q.pairs.forEach((_, idx) => { this.matchedPairsInCurrent[idx] = true; });
+        } else {
+          this.matchedPairsInCurrent = {};
+        }
+
+        const rightIndices = q.pairs.map((_, i) => i);
+        rightIndices.reverse();
+        if (rightIndices.length > 2) {
+          [rightIndices[0], rightIndices[1]] = [rightIndices[1], rightIndices[0]];
+        }
+
+        q.pairs.forEach((pair, idx) => {
+          const lBtn = document.createElement('button');
+          lBtn.type = 'button';
+          lBtn.className = 'match-item' + (this.matchedPairsInCurrent[idx] ? ' matched' : '');
+          lBtn.dataset.idx = idx;
+          lBtn.textContent = `${idx + 1}. ${pair.left}`;
+          lBtn.onclick = () => {
+            if (this.matchedPairsInCurrent[idx]) return;
+            SoundFX.click();
+            document.querySelectorAll('#match-left-col .match-item').forEach(el => el.classList.remove('selected'));
+            lBtn.classList.add('selected');
+            this.selectedMatchLeft = idx;
+          };
+          leftCol.appendChild(lBtn);
+        });
+
+        rightIndices.forEach(origIdx => {
+          const pair = q.pairs[origIdx];
+          const rBtn = document.createElement('button');
+          rBtn.type = 'button';
+          rBtn.className = 'match-item' + (this.matchedPairsInCurrent[origIdx] ? ' matched' : '');
+          rBtn.dataset.idx = origIdx;
+          rBtn.textContent = `✦ ${pair.right}`;
+          rBtn.onclick = () => this.handleMatchRightClick(q, origIdx, rBtn);
+          rightCol.appendChild(rBtn);
+        });
+
+        if (isSolved) {
+          this.showFeedback(true, `🎉 BENAR! Semua pasangan telah terjodohkan dengan tepat. ${q.explanation}`);
+        }
+      },
+
+      handleMatchRightClick(q, rightOrigIdx, rBtn) {
+        if (this.matchedPairsInCurrent[rightOrigIdx]) return;
+        if (this.selectedMatchLeft === null) {
+          this.showFeedback(false, '👉 Pilih salah satu pernyataan di Kolom Kiri terlebih dahulu, lalu ketuk pasangannya di Kolom Kanan!');
+          return;
+        }
+
+        if (this.selectedMatchLeft === rightOrigIdx) {
+          SoundFX.correct();
+          this.matchedPairsInCurrent[rightOrigIdx] = true;
+
+          const lBtn = document.querySelector(`#match-left-col .match-item[data-idx="${rightOrigIdx}"]`);
+          if (lBtn) {
+            lBtn.classList.remove('selected');
+            lBtn.classList.add('matched');
+          }
+          rBtn.classList.add('matched');
+          this.selectedMatchLeft = null;
+
+          const totalMatched = Object.keys(this.matchedPairsInCurrent).length;
+          if (totalMatched === q.pairs.length) {
+            let bonusText = '';
+            if (!this.state.solvedQuestions[q.id]) {
+              this.state.solvedQuestions[q.id] = true;
+              this.state.points += 10;
+              Storage.save(this.state);
+              this.updateHUD();
+              bonusText = ' (+10 Poin!)';
+            }
+            this.showFeedback(true, `🎉 HEBAT! Semua pasangan tepat!${bonusText} ${q.explanation}`);
+            this.renderQuestion();
+          } else {
+            this.showFeedback(true, `✅ Pasangan cocok! (${totalMatched}/${q.pairs.length} pasangan terkunci). Lanjutkan memilih pasangan berikutnya!`);
+          }
+        } else {
+          SoundFX.wrong();
+          this.state.wrongAttempts += 1;
+          Storage.save(this.state);
+          this.showFeedback(false, '💡 BELUM TEPAT! Pasangan tersebut belum sesuai dengan isi cerita. Silakan coba pilih pasangan yang lain!');
+        }
+      },
+
+      showFeedback(isSuccess, message) {
+        const fb = document.getElementById('quiz-feedback');
+        fb.className = `feedback-box show ${isSuccess ? 'success' : 'error'}`;
+        fb.textContent = message;
+      },
+
+      updatePlanetActionButtons() {
+        const planet = GAME_DATA.planets.find(p => p.id === this.currentPlanetId);
+        const allPlanetSolved = planet.questions.every(q => !!this.state.solvedQuestions[q.id]);
+
+        const btnNext = document.getElementById('btn-next-question');
+        const btnComplete = document.getElementById('btn-complete-planet');
+
+        if (this.currentQuestionIdx < planet.questions.length - 1) {
+          btnNext.style.display = 'inline-flex';
+        } else {
+          btnNext.style.display = 'none';
+        }
+
+        btnComplete.style.display = allPlanetSolved ? 'inline-flex' : 'none';
+      },
+
+      nextQuestionInPlanet() {
+        SoundFX.click();
+        const planet = GAME_DATA.planets.find(p => p.id === this.currentPlanetId);
+        if (this.currentQuestionIdx < planet.questions.length - 1) {
+          this.currentQuestionIdx += 1;
+          this.renderQuestion();
+        }
+      },
+
+      finishCurrentPlanet() {
+        const planet = GAME_DATA.planets.find(p => p.id === this.currentPlanetId);
+        const isFirstCompletion = !this.state.completedPlanets.includes(planet.id);
+
+        if (isFirstCompletion) {
+          this.state.completedPlanets.push(planet.id);
+          if (planet.id < 5 && this.state.unlockedPlanet <= planet.id) {
+            this.state.unlockedPlanet = planet.id + 1;
+          }
+          Storage.save(this.state);
+          this.updateHUD();
+        }
+
+        SoundFX.victory();
+        this.spawnFallingStars();
+
+        document.getElementById('reward-planet-name').textContent = `${planet.fullName} TUNTAS!`;
+        document.getElementById('reward-badge-visual').innerHTML = `
+          <div class="badge-medal" style="padding: 16px;">
+            <div style="margin-bottom: 6px;">${planet.svgIcon}</div>
+            <div style="color: var(--accent-yellow); font-weight: 900; font-size: 1.05rem;">🏅 BADGE DIPEROLEH</div>
+            <div style="color: #fff; font-weight: 800;">${planet.badgeName}</div>
+          </div>
+        `;
+        document.getElementById('reward-commander-msg').textContent =
+          `Komandan Galaksi: "Selamat, ${this.state.student.name || 'Astronot'}! Kamu memperoleh 1 Bintang dan lencana ${planet.badgeName}!"`;
+
+        document.getElementById('modal-reward').classList.add('open');
+      },
+
+      closeRewardAndContinue() {
+        this.closeModal('modal-reward');
+        if (this.state.completedPlanets.length === 5) {
+          this.goTo('screen-notebook');
+        } else {
+          this.goTo('screen-map');
+        }
+      },
+
+      spawnFallingStars() {
+        const icons = ['⭐', '🌟', '✨', '🚀'];
+        for (let i = 0; i < 18; i++) {
+          const el = document.createElement('div');
+          el.className = 'star-particle';
+          el.textContent = icons[i % icons.length];
+          el.style.left = `${Math.random() * 96}vw`;
+          el.style.animationDelay = `${Math.random() * 0.6}s`;
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 3000);
+        }
+      },
+
+      /* =======================================================================
+         BUKU CATATAN & PRESENTASI ASTRONOT
+         ======================================================================= */
+      loadNotesToForm() {
+        document.getElementById('note-tokoh').value = this.state.notes.tokoh || '';
+        document.getElementById('note-latar').value = this.state.notes.latar || '';
+        document.getElementById('note-alur').value = this.state.notes.alur || '';
+        document.getElementById('note-sudut').value = this.state.notes.sudut || '';
+        document.getElementById('note-amanat').value = this.state.notes.amanat || '';
+        this.updatePresentationPreview();
+      },
+
+      autoSaveNotes() {
+        this.state.notes = {
+          tokoh: document.getElementById('note-tokoh').value,
+          latar: document.getElementById('note-latar').value,
+          alur: document.getElementById('note-alur').value,
+          sudut: document.getElementById('note-sudut').value,
+          amanat: document.getElementById('note-amanat').value
+        };
+        Storage.save(this.state);
+        this.updatePresentationPreview();
+      },
+
+      saveNotes(notify) {
+        this.autoSaveNotes();
+        if (notify) {
+          SoundFX.correct();
+          this.showInlineToast('✅ Catatan Misi Astronot berhasil disimpan otomatis!');
+        }
+      },
+
+      updatePresentationPreview() {
+        const name = this.state.student.name || 'Astronot Cilik';
+        const n = this.state.notes;
+        const preview = document.getElementById('presentation-preview-text');
+        preview.innerHTML = `
+          "Selamat pagi, teman-teman. Saya <strong>${this.escapeHtml(name)}</strong> akan mempresentasikan unsur intrinsik cerita <em>Petualangan Kelinci Kecil dan Burung Pipit</em>.<br>
+          • <strong>Tokoh dan penokohan:</strong> ${this.escapeHtml(n.tokoh) || '(lengkapi catatan tokoh di atas)'}<br>
+          • <strong>Latar cerita:</strong> ${this.escapeHtml(n.latar) || '(lengkapi catatan latar di atas)'}<br>
+          • <strong>Alur cerita:</strong> ${this.escapeHtml(n.alur) || '(lengkapi catatan alur di atas)'}<br>
+          • <strong>Sudut pandang:</strong> ${this.escapeHtml(n.sudut) || '(lengkapi catatan sudut pandang di atas)'}<br>
+          • <strong>Amanat cerita:</strong> ${this.escapeHtml(n.amanat) || '(lengkapi catatan amanat di atas)'}<br>
+          Terima kasih atas perhatian teman-teman!"
+        `;
+      },
+
+      printNotes() {
+        this.autoSaveNotes();
+        document.body.classList.remove('print-cert');
+        document.body.classList.add('print-notes');
+        window.print();
+        setTimeout(() => document.body.classList.remove('print-notes'), 500);
+      },
+
+      /* =======================================================================
+         HALAMAN AKHIR, REKAP JAWABAN & SERTIFIKAT CETAK
+         ======================================================================= */
+      renderFinalScreen() {
+        const solvedCount = Object.keys(this.state.solvedQuestions).length;
+        const starsCount = this.state.completedPlanets.length;
+        const percent = Math.round((solvedCount / 15) * 100);
+        const name = this.state.student.name || 'Astronot Cerdas';
+
+        document.getElementById('final-points').textContent = `${this.state.points} / 150`;
+        document.getElementById('final-stars').textContent = `${starsCount} / 5`;
+        document.getElementById('final-accuracy').textContent = `${solvedCount} Benar | ${this.state.wrongAttempts} Percobaan Salah`;
+        document.getElementById('final-percent').textContent = `${percent}%`;
+
+        document.getElementById('cert-student-name').textContent = name;
+        document.getElementById('cert-student-meta').textContent =
+          `${this.state.student.className || 'Kelas V SD/MI'}${this.state.student.absent ? ' • No. Absen: ' + this.state.student.absent : ''}`;
+        document.getElementById('cert-score-text').textContent = `${this.state.points} Poin (${percent}%)`;
+
+        const badgesContainer = document.getElementById('final-badges-container');
+        badgesContainer.innerHTML = '';
+        GAME_DATA.planets.forEach(p => {
+          const earned = this.state.completedPlanets.includes(p.id);
+          const div = document.createElement('div');
+          div.className = `badge-medal ${earned ? '' : 'locked'}`;
+          div.innerHTML = `
+            <div style="transform: scale(0.72); margin: -12px 0;">${p.svgIcon}</div>
+            <strong style="font-size: 0.85rem; color: var(--accent-yellow); display: block;">${p.badgeName}</strong>
+            <span style="font-size: 0.75rem; color: #cbd5e1;">${earned ? '✅ Diraih' : '🔒 Belum'}</span>
+          `;
+          badgesContainer.appendChild(div);
+        });
+      },
+
+      setCertificateDate() {
+        const now = new Date();
+        const opts = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('cert-date-text').textContent = now.toLocaleDateString('id-ID', opts);
+      },
+
+      printCertificate() {
+        SoundFX.click();
+        document.body.classList.remove('print-notes');
+        document.body.classList.add('print-cert');
+        window.print();
+        setTimeout(() => document.body.classList.remove('print-cert'), 500);
+      },
+
+      openRecapModal() {
+        SoundFX.click();
+        const container = document.getElementById('recap-list-container');
+        container.innerHTML = '';
+
+        GAME_DATA.planets.forEach(planet => {
+          planet.questions.forEach((q, idx) => {
+            const solved = !!this.state.solvedQuestions[q.id];
+            let answerText = '';
+            if (q.type === 'mc') {
+              const correctOpt = q.options.find(o => o.correct);
+              answerText = correctOpt ? correctOpt.text : '';
+            } else {
+              answerText = q.pairs.map(p => `${p.left} ➔ ${p.right}`).join(' | ');
+            }
+
+            const item = document.createElement('div');
+            item.style.cssText = 'background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 12px;';
+            item.innerHTML = `
+              <div style="display: flex; justify-content: space-between; font-weight: 800; color: var(--primary-cyan); margin-bottom: 4px;">
+                <span>${planet.code} (${planet.name}) - Soal ${idx + 1}</span>
+                <span style="color: ${solved ? 'var(--success-green)' : 'var(--accent-yellow)'};">${solved ? '✅ Selesai (+10 Poin)' : '⏳ Belum Selesai'}</span>
+              </div>
+              <p style="font-weight: 700; margin-bottom: 4px;">${q.prompt}</p>
+              <p style="font-size: 0.92rem; color: #b9f6ca;"><strong>Kunci Jawaban:</strong> ${answerText}</p>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 2px;"><em>Penjelasan:</em> ${q.explanation}</p>
+            `;
+            container.appendChild(item);
+          });
+        });
+
+        document.getElementById('modal-recap').classList.add('open');
+      },
+
+      openSettings() {
+        SoundFX.click();
+        document.getElementById('modal-settings').classList.add('open');
+      },
+
+      closeModal(id) {
+        SoundFX.click();
+        document.getElementById(id).classList.remove('open');
+      },
+
+      changeFontSize(delta) {
+        SoundFX.click();
+        this.fontScale = Math.min(1.3, Math.max(0.85, +(this.fontScale + delta).toFixed(2)));
+        document.documentElement.style.setProperty('--font-scale', this.fontScale);
+      },
+
+      toggleHighContrast() {
+        SoundFX.click();
+        document.body.classList.toggle('high-contrast');
+      },
+
+      toggleLargeTouch() {
+        SoundFX.click();
+        document.body.classList.toggle('large-touch');
+      },
+
+      toggleSound() {
+        SoundFX.enabled = !SoundFX.enabled;
+        document.getElementById('btn-toggle-sound').textContent =
+          `🔊 Suara Efek: ${SoundFX.enabled ? 'AKTIF' : 'NONAKTIF'}`;
+        if (SoundFX.enabled) SoundFX.click();
+      },
+
+      showInlineToast(msg) {
+        let toast = document.getElementById('app-toast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'app-toast';
+          toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fde047;border:2px solid #00e5ff;padding:12px 22px;border-radius:999px;font-weight:800;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.6);';
+          document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 3200);
+      },
+
+      escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      },
+
+      initStarfield() {
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          stars = Array.from({ length: 90 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2 + 0.6,
+            alpha: Math.random(),
+            speed: Math.random() * 0.02 + 0.005
+          }));
+        };
+
+        resize();
+        window.addEventListener('resize', resize);
+
+        const draw = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          stars.forEach(s => {
+            s.alpha += s.speed;
+            if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha.toFixed(2)})`;
+            ctx.fill();
+          });
+          requestAnimationFrame(draw);
+        };
+        draw();
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
